@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c0e">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Administrator Portal | Scrubado</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"><div class="wrap top-inner"><a href="/" class="brand">SCRUBADO<span>.</span></a><span class="portal">ADMIN PORTAL</span><a class="back" href="/">Back to website</a></div></header>
+  <main class="wrap" id="main">
+    <section class="intro"><p class="eyebrow">PRIVATE OPERATIONS WORKSPACE</p><h1>Operations <span>at a glance.</span></h1><p>Authenticated controls and financial checks for Scrubado's Southern Massachusetts marketplace.</p></section>
+    <div id="notice" role="status" aria-live="polite" class="notice" hidden></div>
+    <section class="panel login" id="login-panel">
+      <div class="panel-heading"><h2>Administrator sign in</h2><p>Only active administrator accounts can access these endpoints.</p></div>
+      <form id="login-form" class="form-grid">
+        <label>Email address<input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Sign in securely</button>
+      </form>
+      <p class="subtle">Your access token is held in memory, not localStorage. Refreshing or closing the page signs you out.</p>
+    </section>
+    <div id="dashboard" hidden>
+      <div class="toolbar"><div><p class="eyebrow">AUTHENTICATED ADMINISTRATOR</p><h2 id="admin-name">Administrator</h2><p id="admin-email" class="subtle"></p></div><button type="button" class="secondary" id="signout">Sign out</button></div>
+      <section class="stats" aria-label="Financial health summary">
+        <div class="stat"><span>Financial status</span><strong id="health-status">Not checked</strong></div>
+        <div class="stat"><span>Local issues detected</span><strong id="health-total">—</strong></div>
+        <div class="stat"><span>Last checked</span><strong id="health-time">—</strong></div>
+      </section>
+      <section class="panel" aria-labelledby="financial-title">
+        <div class="panel-heading with-action"><div><p class="eyebrow">READ-ONLY · NEON</p><h2 id="financial-title">Financial health</h2><p>Local database diagnostics only. An OK result does not verify Stripe balances.</p></div><button type="button" class="secondary" id="refresh-health">Refresh report</button></div>
+        <div class="count-grid" id="count-grid" aria-label="Issue categories"></div>
+        <div id="issue-section"><h3>Flagged records</h3><p id="issue-empty" class="subtle">Run a financial health check to see results.</p><div class="table-scroll"><table id="issue-table" hidden><thead><tr><th>Issue</th><th>Record ID</th><th>Current state</th><th>Last updated</th></tr></thead><tbody id="issue-rows"></tbody></table></div><p id="issue-truncated" class="subtle" hidden>Results limited to the first 100 records. The issue total covers all records.</p></div>
+      </section>
+      <section class="panel" aria-labelledby="cleaners-title">
+        <div class="panel-heading with-action">
+          <div><p class="eyebrow">ADMIN-ONLY · NEON</p><h2 id="cleaners-title">Cleaner applications</h2>
+          <p>Review account and verification status. These database flags do not prove identity, insurance, or background checks were completed.</p></div>
+          <button type="button" class="secondary" id="refresh-cleaners">Refresh cleaners</button>
+        </div>
+        <div class="cleaner-stats" aria-label="Cleaner account counts">
+          <div class="count"><span>Listed profiles</span><strong id="cleaner-total">—</strong></div>
+          <div class="count"><span>Awaiting verification</span><strong id="cleaner-pending">—</strong></div>
+          <div class="count"><span>Accepting new jobs</span><strong id="cleaner-accepting">—</strong></div>
+        </div>
+        <p class="subtle" id="cleaner-limit-note">Displays up to 100 profiles, with unverified cleaners first.</p>
+        <p class="subtle" id="cleaner-empty">Sign in to load cleaner accounts.</p>
+        <div class="table-scroll"><table id="cleaner-table" hidden>
+          <thead><tr><th scope="col">Cleaner</th><th scope="col">Account</th><th scope="col">Verification</th><th scope="col">Accepting jobs</th><th scope="col">Action</th></tr></thead>
+          <tbody id="cleaner-rows"></tbody>
+        </table></div>
+        <form id="verify-form" class="form-grid approval-form" hidden>
+          <h3>Review and verify selected cleaner</h3>
+          <p id="verify-selection" class="subtle"></p>
+          <label>Cleaner profile ID<input type="text" name="cleaner_profile_id" readonly required autocomplete="off" spellcheck="false" maxlength="36"></label>
+          <label class="checkbox"><input type="checkbox" id="verify-confirm" required><span>I have independently completed and checked this person's required identity, screening, and onboarding documentation and intend to approve this exact profile.</span></label>
+          <div class="form-actions"><button type="submit" class="primary danger-outline">Confirm verification</button><button type="button" id="cancel-verification" class="secondary">Cancel</button></div>
+        </form>
+        <p class="subtle">Verification is audited by the backend and does not enable <code>accepts_new_jobs</code>. There is no verification reversal control here. Never approve test profiles as real cleaners.</p>
+        <div class="result" id="verify-result" hidden aria-live="polite"></div>
+      </section>
+      <section class="panel" aria-labelledby="diagnostics-title">
+        <div class="panel-heading"><p class="eyebrow">SANDBOX ONLY · READ-ONLY</p><h2 id="diagnostics-title">Payment and refund diagnostics</h2><p>These endpoints are disabled in production. A disabled response is expected and does not indicate a failed charge or refund.</p></div>
+        <div class="diagnostic-grid">
+          <form id="payment-form" class="form-grid"><h3>Payment recovery status</h3><label>Local payment UUID<input name="id" required maxlength="36" autocomplete="off" spellcheck="false"></label><button type="submit" class="secondary">Check payment</button></form>
+          <form id="refund-form" class="form-grid"><h3>Refund recovery status</h3><label>Local refund operation UUID<input name="id" required maxlength="36" autocomplete="off" spellcheck="false"></label><button type="submit" class="secondary">Check refund</button></form>
+        </div>
+        <div id="diagnostic-result" class="result" hidden aria-live="polite"></div>
+        <p class="subtle">No payment capture, refund initiation, reconciliation, or payout allocation controls are included.</p>
+      </section>
+      <section class="panel"><h2>Future administration features</h2><p class="subtle">Booking management, job-acceptance eligibility controls, and detailed audit review require additional verified API endpoints. This dashboard does not fabricate those capabilities.</p></section>
+    </div>
+  </main>
+  <footer><div class="wrap">Scrubado · Authorized operations only · Southern Massachusetts</div></footer>
+</body>
+</html>
