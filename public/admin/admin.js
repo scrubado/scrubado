@@ -13,6 +13,9 @@
   let admin = null;
   let selectedCleaner = null;
   let listedCleaners = [];
+  let bookingPage = 1;
+  let bookingHasMore = false;
+  let bookingRequestId = 0;
   function notice(message, kind = "") {
     const target = $("notice");
     target.textContent = message;
@@ -25,6 +28,18 @@
     admin = null;
     selectedCleaner = null;
     listedCleaners = [];
+    bookingRequestId++;
+    bookingPage = 1;
+    bookingHasMore = false;
+    $("booking-rows").replaceChildren();
+    $("booking-table").hidden = true;
+    $("booking-empty").hidden = false;
+    $("booking-empty").textContent = "Sign in to load bookings.";
+    setText("booking-total", "—");
+    setText("booking-requested", "—");
+    setText("booking-overdue", "—");
+    setText("booking-unfilled", "—");
+    updateBookingNavigation();
     $("cleaner-rows").replaceChildren();
     $("cleaner-table").hidden = true;
     $("cleaner-empty").hidden = false;
@@ -85,6 +100,7 @@
       form.reset();
       notice("Signed in. Financial health is read-only.", "ok");
       await loadHealth();
+      if (token) { await loadCleaners(); await loadBookings(1); }
     } catch (error) {
       if (!admin) signOut(false);
       notice(error.message, "error");
@@ -246,6 +262,145 @@
       if (error.status === 409) { resetVerification(); await loadCleaners(); }
     } finally { loading(form, false); }
   });
+
+  // Booking API: GET /api/admin/bookings?page=N&limit=50.
+  // Every booking display value is inserted as text, never untrusted HTML.
+  function bookingWallClock(date, time) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date || ""))) return null;
+    const value = String(time || "").slice(0, 5);
+    if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) return null;
+    return `${date}T${value}`;
+  }
+
+  function easternClockNow() {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/New_York", year: "numeric", month: "2-digit",
+      day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date());
+    const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return `${values.year}-${values.month}-${values.day}T${values.hour}:${values.minute}`;
+  }
+
+  function bookingPrice(cents) {
+    if (cents === null || cents === undefined || cents === "") return "Not recorded";
+    const value = Number(cents);
+    if (!Number.isSafeInteger(value) || value < 0) return "Unavailable";
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value / 100);
+  }
+
+  function appendBookingTag(cell, label, kind = "") {
+    const tag = document.createElement("span");
+    tag.className = `booking-tag ${kind}`.trim();
+    tag.textContent = label;
+    cell.append(tag);
+  }
+
+  function updateBookingNavigation() {
+    setText("booking-page-label", `Page ${bookingPage}`);
+    $("booking-prev").disabled = !token || bookingPage <= 1;
+    $("booking-next").disabled = !token || !bookingHasMore;
+  }
+
+  async function loadBookings(page = bookingPage) {
+    if (!token) return;
+    const requestId = ++bookingRequestId;
+    const originalToken = token;
+    const refresh = $("refresh-bookings");
+    const prev = $("booking-prev");
+    const next = $("booking-next");
+    refresh.disabled = true;
+    prev.disabled = true;
+    next.disabled = true;
+    $("booking-empty").hidden = false;
+    $("booking-empty").textContent = "Loading booking records…";
+    try {
+      const result = await api(`/admin/bookings?page=${encodeURIComponent(page)}&limit=50`);
+      if (requestId !== bookingRequestId || originalToken !== token) return;
+      if (!Array.isArray(result.bookings) || result.read_only !== true) {
+        throw new Error("Unexpected booking response; read-only listing required.");
+      }
+      const bookings = result.bookings;
+      bookingPage = Number.isInteger(result.page) && result.page >= 1 ? result.page : page;
+      bookingHasMore = result.has_more === true;
+      const now = easternClockNow();
+      let requested = 0, overdue = 0, incomplete = 0;
+      const tbody = $("booking-rows");
+      tbody.replaceChildren();
+      for (const booking of bookings) {
+        const status = String(booking.status || "unknown").toLowerCase();
+        const assigned = Number(booking.assigned_cleaners);
+        const required = Number(booking.required_crew_size);
+        const crewKnown = Number.isInteger(assigned) && assigned >= 0 && Number.isInteger(required) && required >= 1;
+        const active = ["requested", "accepted", "confirmed"].includes(status);
+        const underfilled = active && crewKnown && assigned < required;
+        const clock = bookingWallClock(booking.scheduled_date, booking.start_time);
+        const late = status === "requested" && clock !== null && clock < now;
+        if (status === "requested") requested++;
+        if (late) overdue++;
+        if (underfilled) incomplete++;
+        const row = document.createElement("tr");
+        const serviceCell = document.createElement("td");
+        const service = document.createElement("strong");
+        service.textContent = booking.service_name || "Service not recorded";
+        const bookingId = document.createElement("div");
+        bookingId.className = "subtle booking-id";
+        bookingId.textContent = booking.booking_id || "—";
+        serviceCell.append(service, bookingId);
+        row.append(serviceCell);
+        const location = document.createElement("td");
+        location.append(document.createTextNode([booking.city, booking.state].filter(Boolean).join(", ") || "—"));
+        if (booking.state === "RI") {
+          location.append(document.createElement("br"));
+          appendBookingTag(location, "Legacy RI record", "legacy");
+        }
+        row.append(location);
+        const schedule = document.createElement("td");
+        const start = booking.start_time ? String(booking.start_time).slice(0, 5) : "—";
+        const end = booking.end_time ? String(booking.end_time).slice(0, 5) : "—";
+        schedule.textContent = `${booking.scheduled_date || "—"} · ${start}–${end} ET`;
+        row.append(schedule);
+        const state = document.createElement("td");
+        state.append(document.createTextNode(status));
+        if (late) { state.append(document.createElement("br")); appendBookingTag(state, "Overdue request", "alert"); }
+        row.append(state);
+        const crew = document.createElement("td");
+        crew.append(document.createTextNode(crewKnown ? `${assigned} of ${required} assigned` : "Not recorded"));
+        if (underfilled) { crew.append(document.createElement("br")); appendBookingTag(crew, "Crew incomplete", "alert"); }
+        row.append(crew);
+        makeCell(row, bookingPrice(booking.quoted_price_cents));
+        tbody.append(row);
+      }
+      setText("booking-total", bookings.length);
+      setText("booking-requested", requested);
+      setText("booking-overdue", overdue);
+      setText("booking-unfilled", incomplete);
+      $("booking-limit-note").textContent = `Page ${bookingPage} · ${bookings.length} booking(s) shown · limit ${result.limit ?? 50} per page. Counts apply to this page only.`;
+      $("booking-table").hidden = bookings.length === 0;
+      $("booking-empty").hidden = bookings.length !== 0;
+      if (bookings.length === 0) $("booking-empty").textContent = "No bookings found on this page.";
+    } catch (error) {
+      if (requestId !== bookingRequestId || originalToken !== token) return;
+      $("booking-table").hidden = true;
+      $("booking-rows").replaceChildren();
+      $("booking-empty").hidden = false;
+      $("booking-empty").textContent = "Unable to load bookings. Check the API and try again.";
+      setText("booking-total", "—");
+      setText("booking-requested", "—");
+      setText("booking-overdue", "—");
+      setText("booking-unfilled", "—");
+      bookingHasMore = false;
+      notice(error.message, "error");
+    } finally {
+      if (requestId === bookingRequestId && originalToken === token) {
+        refresh.disabled = false;
+        updateBookingNavigation();
+      }
+    }
+  }
+  $("refresh-bookings").addEventListener("click", () => loadBookings(bookingPage));
+  $("booking-prev").addEventListener("click", () => { if (bookingPage > 1) loadBookings(bookingPage - 1); });
+  $("booking-next").addEventListener("click", () => { if (bookingHasMore) loadBookings(bookingPage + 1); });
+
   async function diagnose(event, category) {
     event.preventDefault();
     const form = event.currentTarget;

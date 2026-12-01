@@ -63,6 +63,31 @@
         <p class="subtle">Verification is audited by the backend and does not enable <code>accepts_new_jobs</code>. There is no verification reversal control here. Never approve test profiles as real cleaners.</p>
         <div class="result" id="verify-result" hidden aria-live="polite"></div>
       </section>
+      <section class="panel" aria-labelledby="bookings-title">
+        <div class="panel-heading with-action">
+          <div><p class="eyebrow">ADMIN-ONLY · READ-ONLY · NEON</p><h2 id="bookings-title">Booking management</h2>
+            <p>Review requests and crew coverage. Historical Rhode Island bookings are retained for reference; Scrubado's active service area is Southern Massachusetts.</p></div>
+          <button type="button" class="secondary" id="refresh-bookings">Refresh bookings</button>
+        </div>
+        <div class="booking-stats" aria-label="Booking counts on current page">
+          <div class="count"><span>Bookings on page</span><strong id="booking-total">—</strong></div>
+          <div class="count"><span>Requested</span><strong id="booking-requested">—</strong></div>
+          <div class="count"><span>Overdue requests</span><strong id="booking-overdue">—</strong></div>
+          <div class="count"><span>Incomplete crews</span><strong id="booking-unfilled">—</strong></div>
+        </div>
+        <p class="subtle" id="booking-limit-note">Read-only bookings, ordered by the API. Statistics apply only to the current page.</p>
+        <p class="subtle" id="booking-empty">Sign in to load bookings.</p>
+        <div class="table-scroll"><table id="booking-table" hidden>
+          <thead><tr><th scope="col">Service / Booking ID</th><th scope="col">Location</th><th scope="col">Schedule (ET)</th><th scope="col">Status</th><th scope="col">Crew</th><th scope="col">Quoted total</th></tr></thead>
+          <tbody id="booking-rows"></tbody>
+        </table></div>
+        <div class="booking-pagination">
+          <button type="button" class="secondary small-button" id="booking-prev" disabled>Previous page</button>
+          <span id="booking-page-label" role="status" aria-live="polite">Page 1</span>
+          <button type="button" class="secondary small-button" id="booking-next" disabled>Next page</button>
+        </div>
+        <p class="subtle">Alerts flag requested bookings whose scheduled start is past, and requested/accepted/confirmed bookings with fewer assigned cleaners than required. No assignment, cancellation, payment, or refund actions are available here. Older records may lack quoted totals.</p>
+      </section>
       <section class="panel" aria-labelledby="diagnostics-title">
         <div class="panel-heading"><p class="eyebrow">SANDBOX ONLY · READ-ONLY</p><h2 id="diagnostics-title">Payment and refund diagnostics</h2><p>These endpoints are disabled in production. A disabled response is expected and does not indicate a failed charge or refund.</p></div>
         <div class="diagnostic-grid">
@@ -72,7 +97,7 @@
         <div id="diagnostic-result" class="result" hidden aria-live="polite"></div>
         <p class="subtle">No payment capture, refund initiation, reconciliation, or payout allocation controls are included.</p>
       </section>
-      <section class="panel"><h2>Future administration features</h2><p class="subtle">Booking management, job-acceptance eligibility controls, and detailed audit review require additional verified API endpoints. This dashboard does not fabricate those capabilities.</p></section>
+      <section class="panel"><h2>Future administration features</h2><p class="subtle">Booking assignment controls, job-acceptance eligibility controls, and detailed audit review require additional verified API endpoints. This dashboard does not fabricate those capabilities.</p></section>
     </div>
   </main>
   <footer><div class="wrap">Scrubado · Authorized operations only · Southern Massachusetts</div></footer>

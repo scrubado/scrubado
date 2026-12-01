@@ -13,3 +13,16 @@
 .approval-form input[readonly]{background:#17181b;color:var(--muted);cursor:default}
 .form-actions{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:550px){.cleaner-stats{grid-template-columns:1fr}}
+
+/* Phase 5 — read-only booking overview */
+.booking-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+#booking-table{min-width:880px}
+#booking-table td:nth-child(2){font:inherit;overflow-wrap:normal}
+#booking-table td:first-child{min-width:220px}
+.booking-id{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.72rem;overflow-wrap:anywhere;margin-top:5px}
+.booking-tag{display:inline-block;border:1px solid var(--border);border-radius:7px;padding:2px 7px;margin:4px 5px 0 0;font-size:.74rem}
+.booking-tag.alert{color:#ffc9c9;border-color:var(--rose);background:#352024}
+.booking-tag.legacy{color:var(--gold)}
+.booking-pagination{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin:18px 0 10px;flex-wrap:wrap}
+@media(max-width:800px){.booking-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.booking-stats{grid-template-columns:1fr}.booking-pagination{justify-content:center}}
