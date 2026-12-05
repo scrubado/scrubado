@@ -1,4 +1,3 @@
-
 "use strict";
 
 const express = require("express");
@@ -6,6 +5,22 @@ const pool = require("../db");
 const { authenticateCustomer } = require("../middleware/authenticate");
 const { estimateJob, scheduledEnd, DurationError } = require("../services/durationService");
 const { isServedAddress } = require("../services/serviceArea");
+
+// Exact-match launch-area city/ZIP guard, not street-address verification.
+// Update this mapping together with serviceArea.js when service ZIPs expand.
+const cities = Object.freeze({
+  "02067": ["sharon"],
+  "02072": ["stoughton"],
+  "02356": ["easton", "north easton"],
+  "02375": ["easton", "south easton"],
+  "02766": ["norton"]
+});
+
+function cityMatchesZip(city, zip) {
+  if (typeof city !== "string" || typeof zip !== "string") return false;
+  const normalized = city.trim().toLowerCase().replace(/\s+/g, " ");
+  return Object.hasOwn(cities, zip) && cities[zip].includes(normalized);
+}
 
 const router = express.Router();
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -27,8 +42,9 @@ function optionalText(value, max) {
   return value == null || (typeof value === "string" && value.trim().length <= max);
 }
 
-// Until address verification, cleaner scheduling and checkout are implemented,
-// this route is available only in explicitly enabled Netlify development mode.
+// This route creates an UNCONFIRMED request only; it never reserves a cleaner,
+// confirms an appointment, or charges a payment. Production is separately gated.
+// Street-level address verification is not yet implemented.
 router.post("/", authenticateCustomer, async (req, res) => {
 
   // Netlify Dev can execute local functions with NODE_ENV=production.
@@ -37,7 +53,11 @@ router.post("/", authenticateCustomer, async (req, res) => {
     process.env.CONTEXT === "dev" &&
     process.env.ENABLE_DEV_BOOKINGS === "true";
 
-  if (!localDevelopment) {
+  const productionRequests =
+    process.env.CONTEXT === "production" &&
+    process.env.ENABLE_BOOKING_REQUESTS === "true";
+
+  if (!localDevelopment && !productionRequests) {
     return res.status(503).json({
       error: "Booking creation is not enabled yet"
     });
@@ -55,6 +75,16 @@ router.post("/", authenticateCustomer, async (req, res) => {
       !isServedAddress(state, postal_code) ||
       !optionalText(customer_notes, 2000)) {
     return res.status(400).json({ error: "Invalid booking details" });
+  }
+
+  if (productionRequests && body.acknowledged_unconfirmed !== true) {
+    return res.status(400).json({ error: "Acknowledge that this is an unconfirmed request" });
+  }
+
+  // Validate the initial launch cities in production; ZIP-only checks would
+  // accept misleading combinations such as Warwick, MA 02766.
+  if (productionRequests && !cityMatchesZip(city, postal_code)) {
+    return res.status(422).json({ error: "City does not match the service ZIP code" });
   }
 
   let client;
@@ -103,14 +133,18 @@ router.post("/", authenticateCustomer, async (req, res) => {
 
     // PostgreSQL interprets scheduled local wall-clock values in Eastern time.
     const timeCheck = await client.query(`
-      SELECT (($1::date + $2::time) AT TIME ZONE 'America/New_York') > NOW() AS future
+      SELECT
+        (($1::date + $2::time) AT TIME ZONE 'America/New_York') > NOW() AS future,
+        $1::date <= (NOW() AT TIME ZONE 'America/New_York')::date + 90 AS within_window
     `, [scheduled_date, start_time]);
 
-    if (!timeCheck.rows[0].future) {
+    if (!timeCheck.rows[0].future || (productionRequests && !timeCheck.rows[0].within_window)) {
       await client.query("ROLLBACK");
       transactionStarted = false;
       return res.status(422).json({
-        error: "Scheduled start must be in the future"
+        error: productionRequests
+          ? "Choose a future appointment within the next 90 days"
+          : "Scheduled start must be in the future"
       });
     }
 
@@ -180,7 +214,9 @@ router.post("/", authenticateCustomer, async (req, res) => {
       status: "created",
       booking: created.rows[0],
       scheduling: schedule,
-      disclaimer: "Development-only booking request. Address, cleaner availability, and payment have not been verified."
+      disclaimer: productionRequests
+        ? "Request received, not confirmed. No cleaner is assigned, no appointment is reserved, and no payment is taken. Street address has not been independently verified."
+        : "Development-only booking request. Address, cleaner availability, and payment have not been verified."
     });
 
   } catch (error) {

@@ -22,7 +22,8 @@
 <div id="dashboard" hidden>
  <section class="stats"><div class="stat"><small>Account</small><strong id="account-name">—</strong></div><div class="stat"><small>Verification</small><strong id="verification">—</strong></div><div class="stat"><small>Accepts new jobs</small><strong id="accepts-jobs">—</strong></div><div class="stat"><small>Jobs listed</small><strong id="job-count">—</strong></div></section>
  <div class="toolbar"><h2>Cleaner dashboard</h2><button type="button" class="secondary" id="signout">Sign out</button></div>
- <div class="layout">
+ <section class="panel" id="job-preferences-panel"><div class="panel-head"><div><div class="eyebrow">JOB PREFERENCES</div><h2>Accept New Jobs</h2><p>Choose whether Scrubado can match you with new cleaning requests.</p></div></div><label><input type="checkbox" id="accept-new-jobs" disabled> I am accepting new cleaning jobs</label><div class="actions"><button type="button" class="primary" id="save-job-preferences" disabled>Save preference</button></div><p class="hint">Only verified cleaners can enable new job requests. Existing assignments are unaffected.</p></section>
+  <div class="layout">
   <section class="panel" id="calendar-panel"><div class="panel-head"><div><div class="eyebrow">SCHEDULING</div><h2>My availability</h2><p>Set up to four non-overlapping time windows per day, up to 90 days ahead. Times are Eastern.</p></div></div>
    <form id="availability-form"><label>Choose day<input type="date" id="avail-date" required></label><div id="window-rows"></div><div class="actions"><button type="button" class="secondary" id="add-window">Add time window</button><button type="submit" class="primary">Save day</button><button type="button" class="danger" id="clear-day">Clear day</button></div></form>
    <h3>Upcoming availability</h3><div id="availability-list" class="scroll-list"><p class="hint">Sign in to load your availability.</p></div>

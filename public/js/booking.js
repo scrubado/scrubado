@@ -12,10 +12,11 @@
   let prepared = null;
   let working = false;
   let checkingAvailability = false;
+  let availabilityChecked = false;
   let lookupVersion = 0;
   const $ = (id) => document.getElementById(id);
   function clear() {
-    lookupVersion++; checkingAvailability = false;
+    lookupVersion++; checkingAvailability = false; availabilityChecked = false;
     savedQuote = null; prepared = null;
     section.hidden = true; review.hidden = true; success.hidden = true;
     feedback.textContent = ""; confirm.checked = false; submit.disabled = true;
@@ -66,18 +67,29 @@
     form.reset(); $("booking-zip").value = value.postal_code;
     section.hidden = false;
     $("booking-quote-summary").textContent = `Saved quote ${value.quote_id} · ${(value.customer_total_cents/100).toLocaleString("en-US",{style:"currency",currency:"USD"})} · Expires ${new Date(value.expires_at).toLocaleString()}`;
-    $("booking-dev-controls").hidden = !local;
-    $("booking-prod-note").hidden = local;
+    // Requests can be reviewed and submitted in production once enabled server-side.
+    $("booking-dev-controls").hidden = false;
+    $("booking-prod-note").hidden = true;
+    if (!local) {
+      submit.textContent = "Submit Booking Request";
+      const acknowledgment = confirm.closest("label");
+      if (acknowledgment) acknowledgment.replaceChildren(confirm, document.createTextNode(
+        " I understand this is an unconfirmed request; no cleaner is assigned, no time is reserved, and no payment will be taken."
+      ));
+      const heading = review.querySelector("h2, h3");
+      if (heading) heading.textContent = "Review your cleaning request";
+    }
     // If a quote is invalid by the time the user schedules, the server rejects it.
   });
   form.addEventListener("input", () => {
-    lookupVersion++; checkingAvailability = false;
+    lookupVersion++; checkingAvailability = false; availabilityChecked = false;
     prepared = null; review.hidden = true; confirm.checked = false; submit.disabled = true;
   });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const requestVersion = ++lookupVersion;
     checkingAvailability = false;
+    availabilityChecked = false;
     prepared = null;
     review.hidden = true; success.hidden = true;
     confirm.checked = false; submit.disabled = true;
@@ -114,9 +126,10 @@
       if (availability.truncated) {
         label(details, "Results", "Showing at most 100 eligible cleaners");
       }
+      availabilityChecked = true;
       status(availability.crew_available
-        ? "Availability found. This is a snapshot, not a reservation. Live booking submissions remain disabled."
-        : "No complete matching crew was found for this time. Try another date or time. Live booking submissions remain disabled.");
+        ? "Matching cleaners found. You may submit an unconfirmed request; no time has been reserved."
+        : "No matching crew found. You may still submit an unconfirmed request for admin review; no appointment is guaranteed.");
     } catch (err) {
       if (requestVersion !== lookupVersion) return;
       status(err.message || "Availability check failed. Please try again.", true);
@@ -125,25 +138,26 @@
     }
   });
   confirm.addEventListener("change", () => {
-    submit.disabled = !local || !confirm.checked || !prepared || working || checkingAvailability;
+    submit.disabled = !confirm.checked || !prepared || !availabilityChecked || working || checkingAvailability;
   });
   submit.addEventListener("click", async () => {
-    if (!local || !confirm.checked || !prepared || working || checkingAvailability) return;
-    working=true; submit.disabled=true; submit.textContent="Submitting local test…";
+    if (!confirm.checked || !prepared || !availabilityChecked || working || checkingAvailability) return;
+    working=true; submit.disabled=true; submit.textContent="Submitting request…";
     try {
       // Re-read and compare the exact reviewed payload before submission.
       const current = preparedData();
       if(JSON.stringify(current)!==JSON.stringify(prepared)) throw Error("Your details changed. Review the request again.");
-      const data = await ScrubadoAPI.createBooking(current);
+      const data = await ScrubadoAPI.createBooking(local
+        ? current : { ...current, acknowledged_unconfirmed: true });
       if(data?.status!=="created" || !data?.booking?.id) throw Error("Unexpected booking response.");
       success.replaceChildren();
-      const h=document.createElement("h3"); h.textContent="Development booking request created";
+      const h=document.createElement("h3"); h.textContent=local ? "Development booking request created" : "Booking request received — awaiting review";
       const p=document.createElement("p"); p.textContent=`Booking ID: ${data.booking.id} · Status: ${data.booking.status}. No cleaner assigned and no payment charged.`;
       const note=document.createElement("p"); note.className="note"; note.textContent=data.disclaimer || "Development-only booking; verification pending.";
       success.append(h,p,note); success.hidden=false; review.hidden=true;
       savedQuote=null; prepared=null;
-      status("Local test booking saved. Your quote is now used.");
+      status(local ? "Local test booking saved. Your quote is now used." : "Booking request received. Your appointment is not yet confirmed.");
     } catch(err) { status(err.message || "Booking request failed.",true); }
-    finally { working=false; submit.textContent="Submit LOCAL test request"; submit.disabled=true; confirm.checked=false; }
+    finally { working=false; submit.textContent=local ? "Submit LOCAL test request" : "Submit Booking Request"; submit.disabled=true; confirm.checked=false; }
   });
 })();
