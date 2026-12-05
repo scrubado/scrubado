@@ -1,4 +1,4 @@
-const express = require("express");
+﻿const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
@@ -6,6 +6,7 @@ const pool = require("./db");
 const quotesRouter = require("./routes/quotes");
 const authRouter = require("./routes/auth");
 const bookingsRouter = require("./routes/bookings");
+const bookingAvailabilityRouter = require("./routes/bookingAvailability");
 const bookingCancellationRouter = require("./routes/bookingCancellation");
 const bookingRefundRouter = require("./routes/bookingRefund");
 const paymentsRouter = require("./routes/payments");
@@ -122,6 +123,7 @@ app.get(["/services", "/api/services"], async (req, res) => {
 
 // Preliminary server-side quotes; does not create bookings or collect payment.
 app.use(["/quotes", "/api/quotes"], normalizeAuthBody, quotesRouter);
+app.use(["/bookings", "/api/bookings"], normalizeAuthBody, bookingAvailabilityRouter);
 app.use(["/bookings", "/api/bookings"], normalizeAuthBody, bookingsRouter);
 app.use(["/bookings", "/api/bookings"], normalizeAuthBody, bookingCancellationRouter);
 app.use(["/bookings", "/api/bookings"], normalizeAuthBody, bookingRefundRouter);
