@@ -1,4 +1,4 @@
-﻿const express = require("express");
+const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
@@ -19,6 +19,7 @@ const adminBookingsRouter = require("./routes/adminBookings");
 const cleanerJobsRouter = require("./routes/cleanerJobs");
 const cleanerAvailabilityRouter = require("./routes/cleanerAvailability");
 const cleanerAcceptanceRouter = require("./routes/cleanerAcceptance");
+const cleanerJobPreferencesRouter = require("./routes/cleanerJobPreferences");
 
 const app = express();
 
@@ -136,5 +137,6 @@ app.use(["/admin", "/api/admin"], adminBookingsRouter);
 app.use(["/cleaner", "/api/cleaner"], cleanerJobsRouter);
 app.use(["/cleaner", "/api/cleaner"], normalizeAuthBody, cleanerAvailabilityRouter);
 app.use(["/cleaner", "/api/cleaner"], normalizeAuthBody, cleanerAcceptanceRouter);
+app.use(["/cleaner", "/api/cleaner"], normalizeAuthBody, cleanerJobPreferencesRouter);
 
 module.exports = app;

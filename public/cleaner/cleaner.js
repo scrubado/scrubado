@@ -4,6 +4,7 @@
   let token = null;
   let cleaner = null;
   let slots = [];
+  let savingPreference = false;
   const $ = (id) => document.getElementById(id);
   const message = (text, error = false) => {
     $("message").textContent = text;
@@ -34,11 +35,57 @@
   }
   function signOut() {
     token = null; cleaner = null; slots = [];
+    savingPreference = false;
+    $("accept-new-jobs").checked = false;
+    $("accept-new-jobs").disabled = true;
+    $("save-job-preferences").disabled = true;
+    $("accepts-jobs").textContent = "—";
     $("dashboard").hidden = true;
     $("auth-panel").hidden = false;
     $("login-form").reset();
     $("verification").textContent = "—";
   }
+  function syncJobPreference() {
+    const checkbox = $("accept-new-jobs");
+    const save = $("save-job-preferences");
+    const active = !!cleaner;
+    const verified = active && cleaner.is_verified === true;
+    const saved = active && cleaner.accepts_new_jobs === true;
+    $("accepts-jobs").textContent = active ? (saved ? "Yes" : "No") : "—";
+    checkbox.disabled = !verified || savingPreference;
+    if (!active || savingPreference) {
+      save.disabled = true;
+      if (!active) checkbox.checked = false;
+    } else {
+      save.disabled = !verified || checkbox.checked === saved;
+    }
+  }
+
+  $("accept-new-jobs").addEventListener("change", syncJobPreference);
+  $("save-job-preferences").addEventListener("click", async () => {
+    if (!cleaner || !cleaner.is_verified || savingPreference) return;
+    const wanted = $("accept-new-jobs").checked;
+    if (wanted === (cleaner.accepts_new_jobs === true)) return;
+    const session = token;
+    savingPreference = true;
+    syncJobPreference();
+    try {
+      const data = await api("/cleaner/job-preferences", "PATCH", { accepts_new_jobs: wanted });
+      if (data.status !== "ok" || typeof data.cleaner?.accepts_new_jobs !== "boolean") {
+        throw new Error("Unexpected preference update response.");
+      }
+      if (token !== session || !cleaner) return;
+      cleaner.accepts_new_jobs = data.cleaner.accepts_new_jobs;
+      $("accept-new-jobs").checked = cleaner.accepts_new_jobs;
+      message(cleaner.accepts_new_jobs ? "You are now accepting new jobs." : "You have paused new job requests.");
+    } catch (error) {
+      if (token === session && cleaner) message(error.message, true);
+    } finally {
+      savingPreference = false;
+      syncJobPreference();
+    }
+  });
+
   function switchForm(register) {
     $("login-form").hidden = register;
     $("register-form").hidden = !register;
@@ -73,7 +120,8 @@
       cleaner = me.user;
       $("account-name").textContent = `${cleaner.first_name || "Cleaner"} ${cleaner.last_name || ""}`.trim();
       $("verification").textContent = cleaner.is_verified ? "Verified" : "Pending review";
-      $("accepts-jobs").textContent = cleaner.accepts_new_jobs ? "Yes" : "No";
+      $("accept-new-jobs").checked = cleaner.accepts_new_jobs === true;
+      syncJobPreference();
       $("dashboard").hidden = false;
       $("auth-panel").hidden = true;
       message("Signed in successfully.");
@@ -181,7 +229,13 @@
     try {
       const data = await api("/cleaner/jobs");
       $("job-count").textContent = String(data.count ?? data.jobs?.length ?? 0);
-      $("accepts-jobs").textContent = data.cleaner?.accepts_new_jobs ? "Yes" : "No";
+      if (typeof data.cleaner?.accepts_new_jobs === "boolean" && cleaner) {
+        // Keep the preference status current after a job-list refresh.
+        const wasDirty = $("accept-new-jobs").checked !== (cleaner.accepts_new_jobs === true);
+        cleaner.accepts_new_jobs = data.cleaner.accepts_new_jobs;
+        if (!wasDirty && !savingPreference) $("accept-new-jobs").checked = cleaner.accepts_new_jobs;
+        syncJobPreference();
+      }
       if (!Array.isArray(data.jobs) || !data.jobs.length) {
         const p = document.createElement("p"); p.className = "empty"; p.textContent = "No available requests at this time."; container.append(p); return;
       }
