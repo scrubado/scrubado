@@ -11,8 +11,11 @@
   let savedQuote = null;
   let prepared = null;
   let working = false;
+  let checkingAvailability = false;
+  let lookupVersion = 0;
   const $ = (id) => document.getElementById(id);
   function clear() {
+    lookupVersion++; checkingAvailability = false;
     savedQuote = null; prepared = null;
     section.hidden = true; review.hidden = true; success.hidden = true;
     feedback.textContent = ""; confirm.checked = false; submit.disabled = true;
@@ -68,26 +71,64 @@
     // If a quote is invalid by the time the user schedules, the server rejects it.
   });
   form.addEventListener("input", () => {
+    lookupVersion++; checkingAvailability = false;
     prepared = null; review.hidden = true; confirm.checked = false; submit.disabled = true;
   });
-  form.addEventListener("submit", (event) => {
-    event.preventDefault(); review.hidden = true; success.hidden = true;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const requestVersion = ++lookupVersion;
+    checkingAvailability = false;
+    prepared = null;
+    review.hidden = true; success.hidden = true;
+    confirm.checked = false; submit.disabled = true;
     try {
-      prepared = preparedData();
-      const details = $("booking-review-details"); details.replaceChildren();
-      label(details,"Quote", prepared.quote_id);
-      label(details,"Address",[prepared.address_line1,prepared.address_line2,prepared.city,prepared.state,prepared.postal_code].filter(Boolean).join(", "));
-      label(details,"Requested start (Eastern)",`${prepared.scheduled_date} at ${prepared.start_time}`);
-      if(prepared.customer_notes) label(details,"Notes",prepared.customer_notes);
-      confirm.checked = false; submit.disabled = true;
+      const request = preparedData();
+      prepared = request;
+      const details = $("booking-review-details");
+      details.replaceChildren();
+      label(details, "Quote", request.quote_id);
+      label(details, "Address", [request.address_line1, request.address_line2, request.city, request.state, request.postal_code].filter(Boolean).join(", "));
+      label(details, "Requested start (Eastern)", `${request.scheduled_date} at ${request.start_time}`);
+      if (request.customer_notes) label(details, "Notes", request.customer_notes);
       review.hidden = false;
-      status(local ? "Review the request below. Local testing is optional." : "Booking preview ready. Live submissions are disabled.");
-      review.scrollIntoView({behavior:"smooth",block:"nearest"});
-    } catch (err) { prepared=null; status(err.message,true); }
+      checkingAvailability = true;
+      status("Checking cleaner availability…");
+      review.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      const availability = await ScrubadoAPI.checkAvailability({
+        quote_id: request.quote_id,
+        scheduled_date: request.scheduled_date,
+        start_time: request.start_time
+      });
+      // Discard stale results if the form, quote, or session changed mid-request.
+      if (requestVersion !== lookupVersion) return;
+      if (availability.status !== "ok" || availability.read_only !== true ||
+          !Array.isArray(availability.available_cleaners)) {
+        throw Error("Unexpected availability response. Please try again.");
+      }
+      label(details, "Estimated duration", `${availability.estimated_minutes} minutes`);
+      label(details, "Scheduled end (Eastern)", availability.end_time);
+      label(details, "Cleaners required", String(availability.required_crew_size));
+      label(details, "Eligible cleaners found", String(availability.available_count));
+      label(details, "Availability", availability.crew_available ? "Matching crew found (not reserved)" : "No complete matching crew found");
+      if (availability.truncated) {
+        label(details, "Results", "Showing at most 100 eligible cleaners");
+      }
+      status(availability.crew_available
+        ? "Availability found. This is a snapshot, not a reservation. Live booking submissions remain disabled."
+        : "No complete matching crew was found for this time. Try another date or time. Live booking submissions remain disabled.");
+    } catch (err) {
+      if (requestVersion !== lookupVersion) return;
+      status(err.message || "Availability check failed. Please try again.", true);
+    } finally {
+      if (requestVersion === lookupVersion) checkingAvailability = false;
+    }
   });
-  confirm.addEventListener("change", () => { submit.disabled = !confirm.checked || !prepared || working; });
+  confirm.addEventListener("change", () => {
+    submit.disabled = !local || !confirm.checked || !prepared || working || checkingAvailability;
+  });
   submit.addEventListener("click", async () => {
-    if (!local || !confirm.checked || !prepared || working) return;
+    if (!local || !confirm.checked || !prepared || working || checkingAvailability) return;
     working=true; submit.disabled=true; submit.textContent="Submitting local test…";
     try {
       // Re-read and compare the exact reviewed payload before submission.
