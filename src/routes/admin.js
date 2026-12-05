@@ -18,6 +18,53 @@ router.get("/me", authenticateAdmin, (req, res) => {
   });
 });
 
+// Admin-only, read-only cleaner application list.
+// Returns cleaner profile IDs for use with the existing verification endpoint.
+router.get("/cleaners", authenticateAdmin, async (req, res) => {
+  try {
+    // Recheck live administrator status rather than relying only on the JWT.
+    const actor = await pool.query(`
+      SELECT id FROM public.users
+      WHERE id = $1 AND role = 'admin' AND status = 'active'
+    `, [req.admin.id]);
+
+    if (actor.rowCount !== 1) {
+      return res.status(403).json({ error: "Administrator access required" });
+    }
+
+    const result = await pool.query(`
+      SELECT
+        cp.id AS cleaner_profile_id,
+        cp.user_id,
+        u.first_name,
+        u.last_name,
+        u.email,
+        u.status AS account_status,
+        cp.is_verified,
+        cp.accepts_new_jobs
+      FROM public.cleaner_profiles AS cp
+      INNER JOIN public.users AS u ON u.id = cp.user_id
+      WHERE u.role = 'cleaner'
+      ORDER BY
+        cp.is_verified ASC,
+        u.last_name ASC,
+        u.first_name ASC,
+        cp.id ASC
+      LIMIT 100
+    `);
+
+    return res.status(200).json({
+      status: "ok",
+      cleaners: result.rows,
+      count: result.rowCount,
+      limit: 100
+    });
+  } catch (error) {
+    console.error("Admin cleaner listing failed:", error.code || error.message);
+    return res.status(503).json({ error: "Cleaner listing temporarily unavailable" });
+  }
+});
+
 // Approve a cleaner profile. :id is cleaner_profiles.id, not users.id.
 // Approval does NOT enable accepts_new_jobs; job eligibility is separate.
 router.patch("/cleaners/:id/verify", authenticateAdmin, async (req, res) => {

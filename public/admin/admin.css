@@ -1,0 +1,38 @@
+:root{color-scheme:dark;--bg:#090a0c;--panel:#17181b;--panel2:#1e2024;--text:#f5f1e8;--muted:#c7c0b2;--gold:#d6b76e;--rose:#b76e79;--border:#4a3e2c;--good:#96dba8;--bad:#f6a2a2;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#292012 0,transparent 42%),var(--bg);color:var(--text);line-height:1.5}a{color:var(--gold)}[hidden]{display:none!important}.wrap{width:min(1150px,calc(100% - 32px));margin:auto}.skip{position:absolute;left:-100vw;top:8px;background:var(--gold);color:#000;padding:10px;z-index:30}.skip:focus{left:8px}.top{border-bottom:1px solid var(--border);background:#111215}.top-inner{display:flex;align-items:center;gap:20px;min-height:80px}.brand{text-decoration:none;font-weight:900;font-size:1.45rem;letter-spacing:.06em;color:#fff}.brand span{color:var(--rose)}.portal{border:1px solid var(--border);padding:6px 10px;border-radius:7px;color:var(--gold);font-size:.7rem;font-weight:800;letter-spacing:.13em}.back{margin-left:auto;font-size:.9rem}.intro{padding:57px 0 35px}.intro h1{font-size:clamp(2.2rem,5vw,3.5rem);line-height:1.13;margin:10px 0}.intro h1 span{color:var(--gold)}.intro>p:last-child{color:var(--muted);max-width:650px}.eyebrow{color:var(--gold);font-size:.72rem;letter-spacing:.16em;font-weight:850;margin:0}.panel{background:linear-gradient(155deg,#202025,#141518);border:1px solid var(--border);border-radius:20px;padding:28px;margin-bottom:22px;box-shadow:0 12px 30px #0004}.login{max-width:570px}.panel h2,.toolbar h2{margin:4px 0 7px;font-size:1.55rem}.panel h3{font-size:1.05rem;margin:17px 0 12px}.panel-heading{margin-bottom:22px}.panel-heading p:not(.eyebrow){color:var(--muted);margin:5px 0 0}.with-action,.toolbar{display:flex;gap:20px;justify-content:space-between;align-items:center}.toolbar{margin:18px 0 20px}.form-grid{display:grid;gap:16px}.form-grid label:not(.checkbox){display:grid;gap:7px;font-weight:650;font-size:.9rem}input{font:inherit;color:var(--text);background:#090a0c;border:1px solid #796345;border-radius:9px;padding:13px;width:100%;min-width:0}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button{font:inherit;font-weight:750;padding:12px 18px;border-radius:9px;cursor:pointer;min-height:46px}button:disabled{opacity:.55;cursor:wait}.primary{background:linear-gradient(135deg,#efd28c,#b99447);border:1px solid var(--gold);color:#16130f}.secondary{background:#242023;border:1px solid var(--gold);color:var(--gold)}.danger-outline{border-color:var(--rose)}.subtle{color:var(--muted);font-size:.9rem}.notice{padding:15px 18px;margin:0 0 18px;border-radius:9px;background:#252216;border:1px solid #86713d}.notice.error{background:#352024;border-color:#ac5564;color:#ffc9c9}.notice.ok{border-color:#4c855e;color:var(--good)}.stats,.count-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:22px}.stat,.count{background:var(--panel2);border:1px solid var(--border);border-radius:13px;padding:19px;display:grid;gap:6px}.stat span,.count span{color:var(--muted);font-size:.8rem}.stat strong{font-size:1.2rem;overflow-wrap:anywhere}.count strong{font-size:1.6rem}.count-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:11px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}th{color:var(--gold);font-weight:700}td:nth-child(2){font-family:ui-monospace,monospace;font-size:.83rem;overflow-wrap:anywhere}.checkbox{display:flex;align-items:flex-start;gap:12px;font-size:.91rem;color:var(--muted)}.checkbox input{width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--gold)}.result{border:1px solid var(--border);border-radius:9px;background:#101115;padding:15px;margin-top:16px;overflow-wrap:anywhere}.result p{margin:.3em 0}.diagnostic-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.diagnostic-grid form{border:1px solid var(--border);border-radius:12px;padding:18px}.diagnostic-grid h3{margin:0}code{font-size:.9em}footer{padding:32px 0 55px;color:var(--muted);font-size:.8rem} @media(max-width:800px){.count-grid{grid-template-columns:repeat(2,1fr)}.diagnostic-grid{grid-template-columns:1fr}.with-action{align-items:flex-start;flex-direction:column}}@media(max-width:550px){.panel{padding:18px}.stats{grid-template-columns:1fr}.top-inner{flex-wrap:wrap;padding:15px 0}.portal{order:3}.intro{padding-top:33px}.toolbar{align-items:flex-start}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Cleaner application review */
+.cleaner-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.cleaner-id{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.72rem;overflow-wrap:anywhere;margin-top:5px}
+#cleaner-table td:nth-child(2){font-family:inherit;font-size:.9rem}
+#cleaner-table td{min-width:105px}
+#cleaner-table td:first-child{min-width:220px}
+.small-button{padding:8px 12px;min-height:38px;white-space:nowrap}
+.approval-form{border:1px solid var(--rose);border-radius:12px;padding:18px;margin-top:22px;background:#221b20}
+.approval-form h3{margin:0}
+.approval-form input[readonly]{background:#17181b;color:var(--muted);cursor:default}
+.form-actions{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:550px){.cleaner-stats{grid-template-columns:1fr}}
+
+/* Phase 5 — read-only booking overview */
+.booking-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+#booking-table{min-width:880px}
+#booking-table td:nth-child(2){font:inherit;overflow-wrap:normal}
+#booking-table td:first-child{min-width:220px}
+.booking-id{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.72rem;overflow-wrap:anywhere;margin-top:5px}
+.booking-tag{display:inline-block;border:1px solid var(--border);border-radius:7px;padding:2px 7px;margin:4px 5px 0 0;font-size:.74rem}
+.booking-tag.alert{color:#ffc9c9;border-color:var(--rose);background:#352024}
+.booking-tag.legacy{color:var(--gold)}
+.booking-pagination{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin:18px 0 10px;flex-wrap:wrap}
+@media(max-width:800px){.booking-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.booking-stats{grid-template-columns:1fr}.booking-pagination{justify-content:center}}
+
+/* Phase 6 — safeguarded development-only crew assignment */
+#booking-table{min-width:1040px}
+#booking-table td:last-child{white-space:nowrap}
+.crew-panel{background:#201a1b;border:1px solid var(--rose);padding:22px;border-radius:13px;margin-top:20px}
+.crew-panel h3{margin:4px 0 7px}
+.crew-panel select{font:inherit;color:var(--text);background:#090a0c;border:1px solid #796345;border-radius:9px;padding:13px;width:100%;min-width:0}
+.crew-panel select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#crew-message{overflow-wrap:anywhere}
+@media(max-width:550px){.crew-panel{padding:16px}}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a0c">
+<title>Cleaner Portal | Scrubado</title>
+<link rel="stylesheet" href="/cleaner/cleaner.css">
+<script src="/cleaner/cleaner.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap top-inner"><a class="brand" href="/">SCRUBADO<span class="dot">.</span></a><span class="portal">CLEANER PORTAL</span><a class="home" href="/">Back to website</a></div></header>
+<main id="main" class="wrap">
+<section class="intro"><div class="eyebrow">INDEPENDENT CLEANER WORKSPACE</div><h1>Your schedule. <span>Your opportunities.</span></h1><p>Manage availability and browse eligible cleaning requests in Southern Massachusetts.</p></section>
+<div id="message" class="message" role="status" aria-live="polite"></div>
+<section id="auth-panel" class="panel auth-panel">
+ <div class="panel-head"><div><h2 id="auth-title">Cleaner sign in</h2><p>Use your cleaner account, not a customer account.</p></div></div>
+ <form id="login-form"><label>Email address<input name="email" type="email" autocomplete="username" maxlength="254" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Sign in</button></form>
+ <button id="show-register" type="button" class="text-button">New cleaner? Create an account</button>
+ <form id="register-form" hidden><div class="cols"><label>First name<input name="first_name" maxlength="100" required></label><label>Last name<input name="last_name" maxlength="100" required></label></div><label>Email address<input name="email" type="email" maxlength="254" autocomplete="email" required></label><label>Password (12–72 bytes)<input name="password" type="password" minlength="12" autocomplete="new-password" required></label><button class="primary" type="submit">Register cleaner</button><button class="text-button" type="button" id="show-login">Already registered? Sign in</button><p class="hint">Registration starts with pending verification. Jobs remain restricted until an administrator verifies the account.</p></form>
+</section>
+<div id="dashboard" hidden>
+ <section class="stats"><div class="stat"><small>Account</small><strong id="account-name">—</strong></div><div class="stat"><small>Verification</small><strong id="verification">—</strong></div><div class="stat"><small>Accepts new jobs</small><strong id="accepts-jobs">—</strong></div><div class="stat"><small>Jobs listed</small><strong id="job-count">—</strong></div></section>
+ <div class="toolbar"><h2>Cleaner dashboard</h2><button type="button" class="secondary" id="signout">Sign out</button></div>
+ <div class="layout">
+  <section class="panel" id="calendar-panel"><div class="panel-head"><div><div class="eyebrow">SCHEDULING</div><h2>My availability</h2><p>Set up to four non-overlapping time windows per day, up to 90 days ahead. Times are Eastern.</p></div></div>
+   <form id="availability-form"><label>Choose day<input type="date" id="avail-date" required></label><div id="window-rows"></div><div class="actions"><button type="button" class="secondary" id="add-window">Add time window</button><button type="submit" class="primary">Save day</button><button type="button" class="danger" id="clear-day">Clear day</button></div></form>
+   <h3>Upcoming availability</h3><div id="availability-list" class="scroll-list"><p class="hint">Sign in to load your availability.</p></div>
+  </section>
+  <section class="panel" id="jobs-panel"><div class="panel-head"><div><div class="eyebrow">MARKETPLACE</div><h2>Available cleaning requests</h2><p>Unassigned requests only. Viewing a job does not reserve it.</p></div><button id="refresh-jobs" class="secondary" type="button">Refresh</button></div><div id="jobs-list" aria-live="polite"></div><p class="hint">Customer names, street addresses, and private notes are intentionally not available in this listing.</p><p class="hint">Job acceptance is not available in the production portal.</p></section>
+ </div>
+</div>
+</main><footer><div class="wrap">Scrubado · Southern Massachusetts · Independent cleaner marketplace</div></footer>
+</body>
+</html>
