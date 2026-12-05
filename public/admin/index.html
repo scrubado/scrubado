@@ -78,7 +78,7 @@
         <p class="subtle" id="booking-limit-note">Read-only bookings, ordered by the API. Statistics apply only to the current page.</p>
         <p class="subtle" id="booking-empty">Sign in to load bookings.</p>
         <div class="table-scroll"><table id="booking-table" hidden>
-          <thead><tr><th scope="col">Service / Booking ID</th><th scope="col">Location</th><th scope="col">Schedule (ET)</th><th scope="col">Status</th><th scope="col">Crew</th><th scope="col">Quoted total</th></tr></thead>
+          <thead><tr><th scope="col">Service / Booking ID</th><th scope="col">Location</th><th scope="col">Schedule (ET)</th><th scope="col">Status</th><th scope="col">Crew</th><th scope="col">Quoted total</th><th scope="col">Crew action</th></tr></thead>
           <tbody id="booking-rows"></tbody>
         </table></div>
         <div class="booking-pagination">
@@ -86,7 +86,22 @@
           <span id="booking-page-label" role="status" aria-live="polite">Page 1</span>
           <button type="button" class="secondary small-button" id="booking-next" disabled>Next page</button>
         </div>
-        <p class="subtle">Alerts flag requested bookings whose scheduled start is past, and requested/accepted/confirmed bookings with fewer assigned cleaners than required. No assignment, cancellation, payment, or refund actions are available here. Older records may lack quoted totals.</p>
+        <p class="subtle">Alerts flag overdue requests and incomplete crews. Only future, eligible Southern Massachusetts bookings show a crew-management action in local development. Booking assignments remain development-only and do not initiate payments, payouts, or confirmation.</p>
+        <section id="crew-panel" class="crew-panel" aria-labelledby="crew-panel-title" hidden>
+          <div class="panel-heading with-action">
+            <div><p class="eyebrow">LOCAL DEVELOPMENT · CONTROLLED ASSIGNMENT</p><h3 id="crew-panel-title">Manage crew assignment</h3><p id="crew-booking-summary" class="subtle"></p></div>
+            <button type="button" id="crew-close" class="secondary small-button">Close</button>
+          </div>
+          <p id="crew-message" role="status" aria-live="polite" class="subtle">Select a booking to review eligible cleaners.</p>
+          <form id="crew-form" class="form-grid" hidden>
+            <label for="crew-cleaner">Available cleaner
+              <select id="crew-cleaner" name="cleaner_profile_id" required><option value="">Choose a cleaner</option></select>
+            </label>
+            <p id="crew-role" class="subtle"></p>
+            <label class="checkbox"><input type="checkbox" id="crew-consent" required><span>I independently confirmed that this exact cleaner agreed to this specific booking, date, time, and role. This is a development-only test assignment.</span></label>
+            <div class="form-actions"><button id="crew-submit" type="submit" class="primary danger-outline">Assign cleaner in development</button><button id="crew-cancel" type="button" class="secondary">Cancel</button></div>
+          </form>
+        </section>
       </section>
       <section class="panel" aria-labelledby="diagnostics-title">
         <div class="panel-heading"><p class="eyebrow">SANDBOX ONLY · READ-ONLY</p><h2 id="diagnostics-title">Payment and refund diagnostics</h2><p>These endpoints are disabled in production. A disabled response is expected and does not indicate a failed charge or refund.</p></div>
@@ -97,7 +112,7 @@
         <div id="diagnostic-result" class="result" hidden aria-live="polite"></div>
         <p class="subtle">No payment capture, refund initiation, reconciliation, or payout allocation controls are included.</p>
       </section>
-      <section class="panel"><h2>Future administration features</h2><p class="subtle">Booking assignment controls, job-acceptance eligibility controls, and detailed audit review require additional verified API endpoints. This dashboard does not fabricate those capabilities.</p></section>
+      <section class="panel"><h2>Future administration features</h2><p class="subtle">Production booking assignments, job-acceptance eligibility controls, and detailed audit review require additional verification and safeguards. This dashboard does not fabricate those capabilities.</p></section>
     </div>
   </main>
   <footer><div class="wrap">Scrubado · Authorized operations only · Southern Massachusetts</div></footer>

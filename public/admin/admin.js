@@ -16,6 +16,12 @@
   let bookingPage = 1;
   let bookingHasMore = false;
   let bookingRequestId = 0;
+  // UI visibility is convenience only; the server enforces development-only writes.
+  const localCrewUI = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  let crewRequestId = 0;
+  let crewSelection = null;
+  let crewCandidates = [];
+  let crewSubmitting = false;
   function notice(message, kind = "") {
     const target = $("notice");
     target.textContent = message;
@@ -29,6 +35,7 @@
     selectedCleaner = null;
     listedCleaners = [];
     bookingRequestId++;
+    closeCrewPanel();
     bookingPage = 1;
     bookingHasMore = false;
     $("booking-rows").replaceChildren();
@@ -308,6 +315,7 @@
     const refresh = $("refresh-bookings");
     const prev = $("booking-prev");
     const next = $("booking-next");
+    closeCrewPanel();
     refresh.disabled = true;
     prev.disabled = true;
     next.disabled = true;
@@ -368,6 +376,22 @@
         if (underfilled) { crew.append(document.createElement("br")); appendBookingTag(crew, "Crew incomplete", "alert"); }
         row.append(crew);
         makeCell(row, bookingPrice(booking.quoted_price_cents));
+        const actionCell = document.createElement("td");
+        // Never show a write action for an expired, fully staffed or legacy-area job.
+        const canManage = localCrewUI && UUID.test(booking.booking_id || "") &&
+          booking.state === "MA" && underfilled &&
+          ["requested", "accepted"].includes(status) && clock !== null && clock > now;
+        if (canManage) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "secondary small-button";
+          button.textContent = "Manage crew";
+          button.addEventListener("click", () => openCrewPanel(booking));
+          actionCell.append(button);
+        } else {
+          actionCell.textContent = "—";
+        }
+        row.append(actionCell);
         tbody.append(row);
       }
       setText("booking-total", bookings.length);
@@ -400,6 +424,100 @@
   $("refresh-bookings").addEventListener("click", () => loadBookings(bookingPage));
   $("booking-prev").addEventListener("click", () => { if (bookingPage > 1) loadBookings(bookingPage - 1); });
   $("booking-next").addEventListener("click", () => { if (bookingHasMore) loadBookings(bookingPage + 1); });
+
+  function closeCrewPanel() {
+    crewRequestId++;
+    crewSelection = null;
+    crewCandidates = [];
+    $("crew-panel").hidden = true;
+    $("crew-form").hidden = true;
+    $("crew-form").reset();
+    $("crew-cleaner").replaceChildren(new Option("Choose a cleaner", ""));
+    $("crew-message").textContent = "Select a booking to review eligible cleaners.";
+  }
+
+  async function openCrewPanel(booking) {
+    if (!token || !localCrewUI || crewSubmitting || !UUID.test(booking.booking_id || "")) return;
+    closeCrewPanel();
+    const requestId = ++crewRequestId;
+    const initialToken = token;
+    crewSelection = { id: booking.booking_id, date: booking.scheduled_date,
+      start: booking.start_time, end: booking.end_time, city: booking.city, state: booking.state };
+    $("crew-panel").hidden = false;
+    setText("crew-booking-summary", `${booking.service_name || "Cleaning"} · ${booking.city}, ${booking.state} · ${booking.scheduled_date} · ${booking.start_time}–${booking.end_time} ET · Booking ${booking.booking_id}`);
+    $("crew-message").textContent = "Checking eligible cleaners and remaining crew position…";
+    $("crew-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    try {
+      const result = await api(`/admin/bookings/${encodeURIComponent(booking.booking_id)}/eligible-cleaners`);
+      if (requestId !== crewRequestId || initialToken !== token) return;
+      if (result.read_only !== true || result.booking_id !== booking.booking_id ||
+          !["lead", "second"].includes(result.open_role) || !Array.isArray(result.cleaners)) {
+        throw new Error("Unexpected crew eligibility response.");
+      }
+      crewSelection.role = result.open_role;
+      crewCandidates = result.cleaners.filter(c => UUID.test(c.cleaner_profile_id || "") &&
+        c.is_verified === true && c.accepts_new_jobs === true);
+      const select = $("crew-cleaner");
+      select.replaceChildren(new Option("Choose a cleaner", ""));
+      for (const c of crewCandidates) {
+        const label = `${[c.first_name, c.last_name].filter(Boolean).join(" ") || "Unnamed cleaner"} (${c.cleaner_profile_id})`;
+        select.append(new Option(label, c.cleaner_profile_id));
+      }
+      setText("crew-role", `Open position: ${result.open_role === "lead" ? "Lead cleaner" : "Second cleaner"}. The backend rechecks eligibility when you submit.`);
+      $("crew-message").textContent = crewCandidates.length ?
+        `${crewCandidates.length} eligible cleaner(s) found. Confirm actual agreement before assigning.` :
+        "No eligible cleaners are available for this booking. No assignment can be made.";
+      $("crew-form").hidden = crewCandidates.length === 0;
+    } catch (error) {
+      if (requestId !== crewRequestId || initialToken !== token) return;
+      $("crew-form").hidden = true;
+      $("crew-message").textContent = `Unable to retrieve candidates: ${error.message}`;
+      notice(error.message, "error");
+    }
+  }
+
+  $("crew-close").addEventListener("click", () => { if (!crewSubmitting) closeCrewPanel(); });
+  $("crew-cancel").addEventListener("click", () => { if (!crewSubmitting) closeCrewPanel(); });
+  $("crew-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (crewSubmitting || !localCrewUI || !token || !crewSelection) return;
+    const selection = crewSelection;
+    const cleanerId = $("crew-cleaner").value;
+    const cleaner = crewCandidates.find(c => c.cleaner_profile_id === cleanerId);
+    if (!cleaner || !UUID.test(selection.id) || !$("crew-consent").checked) {
+      notice("Select an eligible cleaner and confirm their consent to this exact assignment.", "error");
+      return;
+    }
+    const name = [cleaner.first_name, cleaner.last_name].filter(Boolean).join(" ") || "Unnamed cleaner";
+    if (!window.confirm(`ASSIGN ${name} as ${selection.role.toUpperCase()}?\n\n${selection.city}, ${selection.state} · ${selection.date} · ${selection.start}–${selection.end} ET\nBooking: ${selection.id}\n\nThis writes an audited TEST assignment to the connected database. You must have actual cleaner consent. No payments or payouts occur.`)) return;
+    const form = $("crew-form");
+    crewSubmitting = true;
+    const submit = $("crew-submit");
+    submit.disabled = true;
+    $("crew-close").disabled = true;
+    $("crew-cancel").disabled = true;
+    const thisRequest = crewRequestId;
+    try {
+      const result = await api(`/admin/bookings/${encodeURIComponent(selection.id)}/assign`, {
+        method: "POST", body: { cleaner_profile_id: cleanerId, confirmed_cleaner_consent: true }
+      });
+      if (result.status !== "assigned") throw new Error("Assignment response needs review; refresh bookings before retrying.");
+      closeCrewPanel();
+      notice(`${name} assigned as ${result.crew_role}. Crew ${result.assigned_count}/${result.required_count}. No payment or payout performed.`, "ok");
+      await loadBookings(bookingPage);
+    } catch (error) {
+      if (thisRequest === crewRequestId && token) {
+        $("crew-message").textContent = `Assignment was not confirmed: ${error.message}. Refresh the booking list before trying again.`;
+        $("crew-form").hidden = true;
+      }
+      notice(error.message, "error");
+    } finally {
+      crewSubmitting = false;
+      submit.disabled = false;
+      $("crew-close").disabled = false;
+      $("crew-cancel").disabled = false;
+    }
+  });
 
   async function diagnose(event, category) {
     event.preventDefault();
