@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 // Session-only in-memory token: no localStorage or URL query tokens.
 window.ScrubadoAPI = (() => {
   let accessToken = null;
@@ -33,8 +33,10 @@ window.ScrubadoAPI = (() => {
     register: (details) => request("/auth/register", details, false),
     saveQuote: (details) => request("/quotes", details),
     createBooking: (details) => request("/bookings", details),
+    checkAvailability: (details) => request("/bookings/availability", details),
     isSignedIn: () => !!accessToken,
     user: () => user,
     signOut: () => { accessToken = null; user = null; window.dispatchEvent(new Event("scrubado:session")); }
   };
 })();
+
