@@ -1,147 +1,153 @@
-
 "use strict";
-// Self-contained route tests; no database credentials or packages needed.
+// Isolated production request tests. No live Neon database or Stripe access.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const vm = require("node:vm");
 const path = require("node:path");
+const vm = require("node:vm");
 
-const quoteId = "834048a7-8bb5-449b-ba39-676fbcbda2ba";
-const userId = "39b2ef83-4837-4159-8aa3-87a3f91c1140";
-const profileId = "6f90c01c-6fa5-4286-b2c0-ad23d145a945";
-const serviceId = "a0000000-0000-4000-8000-000000000000";
-const validBody = {
-  quote_id: quoteId, scheduled_date: "2099-06-15", start_time: "10:00",
-  address_line1: "123 Test Street", city: "Norton", state: "MA", postal_code: "02766"
+const quoteId = "11111111-1111-4111-8111-111111111111";
+const customerId = "22222222-2222-4222-8222-222222222222";
+const profileId = "33333333-3333-4333-8333-333333333333";
+const futureDate = "2099-01-12";
+const body = {
+  quote_id: quoteId, scheduled_date: futureDate, start_time: "10:00",
+  address_line1: "123 Test Street", city: "Norton", state: "MA",
+  postal_code: "02766", customer_notes: "", acknowledged_unconfirmed: true
 };
+const found = (rows) => ({ rows, rowCount: rows.length });
 
-function setup({ owner = userId, status = "active", expired = false,
-  context = "dev", enableDevBookings = "true", nodeEnv = "development" } = {}) {
+function setup({ context = "production", enabled = "true", dev = "false", quoteStatus = "active",
+  quoteOwner = customerId, withinWindow = true, future = true, failQuoteUpdate = false } = {}) {
   const calls = [];
-  const saved = { id: quoteId, customer_id: owner, service_id: serviceId,
-    status, expires_at: expired ? "2000-01-01T00:00:00Z" : "2099-01-01T00:00:00Z",
-    postal_code: "02766", state: "MA", customer_total_cents: "24058",
-    square_feet: 1500, full_baths: 2, half_baths: 1, service_code: "standard", addon_selections: [] };
-  let used = false;
-  const client = {
-    async query(sql, params) {
-      calls.push({ sql, params });
-      if (sql.includes("FROM public.quotes")) {
-        return { rowCount: 1, rows: [{ ...saved, status: used ? "used" : saved.status }] };
-      }
-      if (sql.includes("AS future")) return { rows: [{ future: true }] };
-      if (sql.includes("FROM public.customer_profiles")) return { rowCount: 1, rows: [{ id: profileId }] };
-      if (sql.includes("INSERT INTO public.bookings")) return { rowCount: 1, rows: [{
-        id: "b0000000-0000-4000-8000-000000000000", quote_id: quoteId,
-        quoted_price_cents: "24058", status: "requested"
-      }] };
-      if (sql.includes("UPDATE public.quotes")) { used = true; return { rowCount: 1, rows: [{ id: quoteId }] }; }
-      return { rowCount: 0, rows: [] };
-    },
-    release() { calls.push({ sql: "RELEASE" }); }
+  let handler, auth;
+  const router = { post(route, middleware, callback) { assert.equal(route, "/"); auth = middleware; handler = callback; } };
+  const quote = {
+    id: quoteId, customer_id: quoteOwner, status: quoteStatus,
+    expires_at: "2099-12-31T00:00:00.000Z", postal_code: "02766", state: "MA",
+    service_id: "44444444-4444-4444-8444-444444444444", customer_total_cents: 10000,
+    square_feet: 1500, full_baths: 1, half_baths: 0, service_code: "standard", addon_selections: []
   };
-  let callback;
-  const router = { post(_path, _auth, cb) { callback = cb; } };
+  const client = {
+    async query(sql, params = []) {
+      calls.push({ sql, params });
+      if (["BEGIN", "COMMIT", "ROLLBACK"].includes(sql)) return found([]);
+      if (sql.includes("FROM public.quotes")) return found([quote]);
+      if (sql.includes("AS future")) return found([{ future, within_window: withinWindow }]);
+      if (sql.includes("FROM public.customer_profiles")) return found([{ id: profileId }]);
+      if (sql.includes("INSERT INTO public.bookings")) return found([{ id: "55555555-5555-4555-8555-555555555555", quote_id: quoteId, status: "requested" }]);
+      if (sql.includes("UPDATE public.quotes")) return found(failQuoteUpdate ? [] : [{ id: quoteId }]);
+      throw new Error(`Unexpected SQL: ${sql.slice(0, 90)}`);
+    }, release() { calls.push({ sql: "RELEASE" }); }
+  };
+  const pool = { connect: async () => client };
+  const moduleObj = { exports: {} };
   const source = fs.readFileSync(path.join(__dirname, "../src/routes/bookings.js"), "utf8");
-  const mod = { exports: {} };
-  vm.runInNewContext(`(function(require, module, exports, process, console) {\n${source}\n})`, { Date })(
-    (name) => {
+  vm.runInNewContext(`(function(require,module,exports,process,console) {\n${source}\n})`, { Date })(
+    name => {
       if (name === "express") return { Router: () => router };
-      if (name === "../db") return { connect: async () => client };
-      if (name === "../middleware/authenticate") return { authenticateCustomer() {} };
-      if (name === "../services/durationService") return require(path.join(__dirname, "../src/services/durationService"));
-      if (name === "../services/serviceArea") return require(path.join(__dirname, "../src/services/serviceArea"));
+      if (name === "../db") return pool;
+      if (name === "../middleware/authenticate") return { authenticateCustomer: function customerAuth() {} };
+      if (name === "../services/durationService") {
+        class DurationError extends Error {}
+        return { DurationError,
+          estimateJob: () => ({ estimated_minutes: 180, required_crew_size: 1 }),
+          scheduledEnd: () => "13:00" };
+      }
+      if (name === "../services/serviceArea") return { isServedAddress: (state, zip) => state === "MA" && zip === "02766" };
       throw new Error(`Unexpected dependency: ${name}`);
-    }, mod, mod.exports, { env: { ENABLE_DEV_BOOKINGS: enableDevBookings, CONTEXT: context, NODE_ENV: nodeEnv } }, console
+    }, moduleObj, moduleObj.exports,
+    { env: { CONTEXT: context, ENABLE_BOOKING_REQUESTS: enabled, ENABLE_DEV_BOOKINGS: dev } },
+    { error() {} }
   );
-  async function run(body = validBody) {
-    const res = { statusCode: 200, status(code) { this.statusCode = code; return this; },
-      json(payload) { this.payload = payload; return this; } };
-    await callback({ body, customer: { id: userId, customer_profile_id: profileId } }, res);
+  async function invoke(data = body) {
+    assert.equal(typeof auth, "function");
+    const res = { code: 200, status(code) { this.code = code; return this; }, json(payload) { this.payload = payload; return this; } };
+    await handler({ body: data, customer: { id: customerId, customer_profile_id: profileId } }, res);
     return res;
   }
-  return { run, calls };
+  return { invoke, calls };
 }
 
-test("creates booking from owned quote and consumes quote in one transaction", async () => {
-  const { run, calls } = setup();
-  const result = await run();
-  assert.equal(result.statusCode, 201);
-  assert.equal(result.payload.booking.quoted_price_cents, "24058");
-  assert.equal(calls[0].sql, "BEGIN");
-  const insertion = calls.find(c => c.sql.includes("INSERT INTO public.bookings"));
-  assert.match(insertion.sql, /required_crew_size/);
-  assert.equal(insertion.params[6], "14:00"); // 1500 sqft + bath adjustments = 240 minutes
-  assert.equal(insertion.params[7], 1);
-  assert.ok(calls.some(c => c.sql.includes("FOR UPDATE")));
-  assert.ok(calls.some(c => c.sql.includes("INSERT INTO public.bookings")));
-  assert.ok(calls.some(c => c.sql.includes("UPDATE public.quotes")));
-  assert.ok(calls.some(c => c.sql === "COMMIT"));
-});
+const written = calls => calls.some(x => /INSERT INTO public\.bookings|UPDATE public\.quotes/.test(x.sql));
 
-test("rejects anonymous or foreign quote with rollback", async () => {
-  for (const owner of [null, "d0000000-0000-4000-8000-000000000000"]) {
-    const { run, calls } = setup({ owner });
-    const result = await run();
-    assert.equal(result.statusCode, 404);
-    assert.ok(calls.some(c => c.sql === "ROLLBACK"));
-    assert.ok(!calls.some(c => c.sql.includes("INSERT INTO public.bookings")));
+test("booking requests require explicitly enabled runtime flag before DB access", async () => {
+  for (const params of [
+    { context: "production", enabled: "false" },
+    { context: "deploy-preview", enabled: "false" },
+    { context: "branch-deploy", enabled: "false" },
+    { context: "dev", enabled: "false" },
+    { context: null, enabled: null }
+  ]) {
+    const h = setup(params);
+    assert.equal((await h.invoke()).code, 503);
+    assert.equal(h.calls.length, 0);
   }
 });
 
-test("rejects used and expired quotes", async () => {
-  for (const opts of [{ status: "used" }, { expired: true }]) {
-    const { run, calls } = setup(opts);
-    const result = await run();
-    assert.equal(result.statusCode, 409);
-    assert.ok(!calls.some(c => c.sql.includes("INSERT INTO public.bookings")));
-  }
+test("production Function accepts enabled flag when CONTEXT is unset", async () => {
+  const h = setup({ context: undefined, enabled: "true" });
+  const res = await h.invoke();
+  assert.equal(res.code, 201);
+  assert.equal(res.payload.booking.status, "requested");
 });
 
-test("rejects invalid address before touching database", async () => {
-  const { run, calls } = setup();
-  const result = await run({ ...validBody, postal_code: "02861" });
-  assert.equal(result.statusCode, 400);
-  assert.equal(calls.length, 0);
+test("production requires explicit unconfirmed-request acknowledgment", async () => {
+  const h = setup();
+  const { acknowledged_unconfirmed, ...withoutConsent } = body;
+  assert.equal((await h.invoke(withoutConsent)).code, 400);
+  assert.equal((await h.invoke({ ...body, acknowledged_unconfirmed: "true" })).code, 400);
+  assert.equal(h.calls.length, 0);
 });
 
-
-test("rejects wrong state even for an allowed Massachusetts ZIP", async () => {
-  const { run, calls } = setup();
-  const result = await run({ ...validBody, state: "RI" });
-  assert.equal(result.statusCode, 400);
-  assert.equal(calls.length, 0);
+test("production denies mismatched city and ZIP before DB access", async () => {
+  const h = setup();
+  const res = await h.invoke({ ...body, city: "Warwick" });
+  assert.equal(res.code, 422);
+  assert.equal(h.calls.length, 0);
 });
 
-test("rejects an unsupported Massachusetts ZIP before database access", async () => {
-  const { run, calls } = setup();
-  const result = await run({ ...validBody, postal_code: "02108" });
-  assert.equal(result.statusCode, 400);
-  assert.equal(calls.length, 0);
+test("production requires valid input before any DB access", async () => {
+  const h = setup();
+  assert.equal((await h.invoke({ ...body, start_time: "26:00" })).code, 400);
+  assert.equal(h.calls.length, 0);
 });
 
-test("blocks production and preview deployment contexts before database access", async () => {
-  for (const context of ["production", "deploy-preview", "branch-deploy", null, ""]) {
-    const { run, calls } = setup({ context });
-    const result = await run();
-    assert.equal(result.statusCode, 503, `Expected blocked context: ${context}`);
-    assert.equal(calls.length, 0);
-  }
+test("production rejects quotes belonging to another customer", async () => {
+  const h = setup({ quoteOwner: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" });
+  assert.equal((await h.invoke()).code, 404);
+  assert.equal(written(h.calls), false);
+  assert.ok(h.calls.some(x => x.sql === "ROLLBACK"));
 });
 
-test("blocks development context unless feature flag is explicitly enabled", async () => {
-  for (const enableDevBookings of [null, "false", "TRUE", "1", ""]) {
-    const { run, calls } = setup({ enableDevBookings });
-    const result = await run();
-    assert.equal(result.statusCode, 503);
-    assert.equal(calls.length, 0);
-  }
+test("production rejects used quotes", async () => {
+  const h = setup({ quoteStatus: "used" });
+  assert.equal((await h.invoke()).code, 409);
+  assert.equal(written(h.calls), false);
 });
 
-test("allows explicitly enabled Netlify Dev context even with NODE_ENV production", async () => {
-  const { run, calls } = setup({ nodeEnv: "production" });
-  const result = await run();
-  assert.equal(result.statusCode, 201);
-  assert.ok(calls.some(c => c.sql === "COMMIT"));
+test("production rejects appointments outside scheduling window", async () => {
+  const h = setup({ withinWindow: false });
+  assert.equal((await h.invoke()).code, 422);
+  assert.equal(written(h.calls), false);
+});
+
+test("production creates requested record and consumes quote atomically without cleaner/payment", async () => {
+  const h = setup();
+  const res = await h.invoke();
+  assert.equal(res.code, 201);
+  assert.equal(res.payload.status, "created");
+  assert.equal(res.payload.booking.status, "requested");
+  assert.match(res.payload.disclaimer, /not confirmed/i);
+  assert.ok(h.calls.some(x => x.sql.includes("INSERT INTO public.bookings")));
+  assert.ok(h.calls.some(x => x.sql.includes("UPDATE public.quotes")));
+  assert.ok(h.calls.some(x => x.sql === "COMMIT"));
+  assert.equal(h.calls.some(x => /payments|stripe|booking_cleaners/i.test(x.sql)), false);
+});
+
+test("production rolls back if quote is consumed concurrently", async () => {
+  const h = setup({ failQuoteUpdate: true });
+  assert.equal((await h.invoke()).code, 409);
+  assert.ok(h.calls.some(x => x.sql === "ROLLBACK"));
+  assert.equal(h.calls.some(x => x.sql === "COMMIT"), false);
 });

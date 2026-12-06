@@ -53,16 +53,11 @@ router.post("/", authenticateCustomer, async (req, res) => {
     process.env.CONTEXT === "dev" &&
     process.env.ENABLE_DEV_BOOKINGS === "true";
 
+  // Netlify does not automatically expose CONTEXT to Functions at runtime.
+  // Scope ENABLE_BOOKING_REQUESTS=true to Production Functions ONLY in Netlify;
+  // use false for deploy previews, branch deploys and local development.
   const productionRequests =
-    process.env.CONTEXT === "production" &&
     process.env.ENABLE_BOOKING_REQUESTS === "true";
-
-  // Temporary production diagnostics. Never log secrets or request payloads.
-  console.info("SCRUBADO BOOKING GATE", {
-    context: process.env.CONTEXT || "UNSET",
-    bookingRequestsEnabled: process.env.ENABLE_BOOKING_REQUESTS === "true",
-    productionRequests
-  });
 
   if (!localDevelopment && !productionRequests) {
     return res.status(503).json({
