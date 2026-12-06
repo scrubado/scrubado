@@ -4,7 +4,6 @@
   let token = null;
   let cleaner = null;
   let slots = [];
-  let savingPreference = false;
   const $ = (id) => document.getElementById(id);
   const message = (text, error = false) => {
     $("message").textContent = text;
@@ -35,57 +34,11 @@
   }
   function signOut() {
     token = null; cleaner = null; slots = [];
-    savingPreference = false;
-    $("accept-new-jobs").checked = false;
-    $("accept-new-jobs").disabled = true;
-    $("save-job-preferences").disabled = true;
-    $("accepts-jobs").textContent = "—";
     $("dashboard").hidden = true;
     $("auth-panel").hidden = false;
     $("login-form").reset();
     $("verification").textContent = "—";
   }
-  function syncJobPreference() {
-    const checkbox = $("accept-new-jobs");
-    const save = $("save-job-preferences");
-    const active = !!cleaner;
-    const verified = active && cleaner.is_verified === true;
-    const saved = active && cleaner.accepts_new_jobs === true;
-    $("accepts-jobs").textContent = active ? (saved ? "Yes" : "No") : "—";
-    checkbox.disabled = !verified || savingPreference;
-    if (!active || savingPreference) {
-      save.disabled = true;
-      if (!active) checkbox.checked = false;
-    } else {
-      save.disabled = !verified || checkbox.checked === saved;
-    }
-  }
-
-  $("accept-new-jobs").addEventListener("change", syncJobPreference);
-  $("save-job-preferences").addEventListener("click", async () => {
-    if (!cleaner || !cleaner.is_verified || savingPreference) return;
-    const wanted = $("accept-new-jobs").checked;
-    if (wanted === (cleaner.accepts_new_jobs === true)) return;
-    const session = token;
-    savingPreference = true;
-    syncJobPreference();
-    try {
-      const data = await api("/cleaner/job-preferences", "PATCH", { accepts_new_jobs: wanted });
-      if (data.status !== "ok" || typeof data.cleaner?.accepts_new_jobs !== "boolean") {
-        throw new Error("Unexpected preference update response.");
-      }
-      if (token !== session || !cleaner) return;
-      cleaner.accepts_new_jobs = data.cleaner.accepts_new_jobs;
-      $("accept-new-jobs").checked = cleaner.accepts_new_jobs;
-      message(cleaner.accepts_new_jobs ? "You are now accepting new jobs." : "You have paused new job requests.");
-    } catch (error) {
-      if (token === session && cleaner) message(error.message, true);
-    } finally {
-      savingPreference = false;
-      syncJobPreference();
-    }
-  });
-
   function switchForm(register) {
     $("login-form").hidden = register;
     $("register-form").hidden = !register;
@@ -120,8 +73,7 @@
       cleaner = me.user;
       $("account-name").textContent = `${cleaner.first_name || "Cleaner"} ${cleaner.last_name || ""}`.trim();
       $("verification").textContent = cleaner.is_verified ? "Verified" : "Pending review";
-      $("accept-new-jobs").checked = cleaner.accepts_new_jobs === true;
-      syncJobPreference();
+      $("accepts-jobs").textContent = cleaner.accepts_new_jobs ? "Yes" : "No";
       $("dashboard").hidden = false;
       $("auth-panel").hidden = true;
       message("Signed in successfully.");
@@ -229,13 +181,7 @@
     try {
       const data = await api("/cleaner/jobs");
       $("job-count").textContent = String(data.count ?? data.jobs?.length ?? 0);
-      if (typeof data.cleaner?.accepts_new_jobs === "boolean" && cleaner) {
-        // Keep the preference status current after a job-list refresh.
-        const wasDirty = $("accept-new-jobs").checked !== (cleaner.accepts_new_jobs === true);
-        cleaner.accepts_new_jobs = data.cleaner.accepts_new_jobs;
-        if (!wasDirty && !savingPreference) $("accept-new-jobs").checked = cleaner.accepts_new_jobs;
-        syncJobPreference();
-      }
+      $("accepts-jobs").textContent = data.cleaner?.accepts_new_jobs ? "Yes" : "No";
       if (!Array.isArray(data.jobs) || !data.jobs.length) {
         const p = document.createElement("p"); p.className = "empty"; p.textContent = "No available requests at this time."; container.append(p); return;
       }
@@ -246,7 +192,33 @@
         const when = document.createElement("p"); when.className = "meta";
         when.textContent = `${job.scheduled_date} · ${job.start_time}${job.end_time ? `–${job.end_time}` : ""} Eastern`;
         const crew = document.createElement("p"); crew.textContent = `Crew required: ${job.required_crew_size || "—"} · Status: ${job.status || "requested"}`;
-        article.append(title, place, when, crew); container.append(article);
+        article.append(title, place, when, crew);
+        if (data.acceptance_enabled && data.cleaner?.accepts_new_jobs) {
+          const accept = document.createElement("button");
+          accept.type = "button";
+          accept.className = "primary";
+          accept.textContent = "Accept Job";
+          accept.setAttribute("aria-label", `Accept ${job.service_name || "cleaning"} on ${job.scheduled_date}`);
+          accept.addEventListener("click", async () => {
+            if (!confirm("Accept this cleaning request? Your availability must cover the entire appointment. This assigns you to the job but does not confirm or charge the customer.")) return;
+            accept.disabled = true;
+            try {
+              const result = await api(`/cleaner/jobs/${encodeURIComponent(job.id)}/accept`, "POST", {});
+              message(result.crew?.filled
+                ? "Assignment saved. Customer booking is not confirmed; no payment has been taken."
+                : "Lead assignment saved. Another cleaner is still required; customer booking is not confirmed.");
+              await loadJobs();
+              await loadAvailability();
+            } catch (error) {
+              message(error.message, true);
+              accept.disabled = false;
+              // Job may have been claimed or become unavailable since discovery.
+              if (error.status === 409) await loadJobs();
+            }
+          });
+          article.append(accept);
+        }
+        container.append(article);
       }
     } catch (error) {
       $("job-count").textContent = "—";

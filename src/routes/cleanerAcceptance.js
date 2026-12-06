@@ -7,10 +7,13 @@ const { authenticateCleaner } = require("../middleware/authenticateCleaner");
 const router = express.Router();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Development-only MVP: solo and two-cleaner assignment claims.
-// Crew payouts, checkout/payment, and confirmation are NOT implemented here.
+// Acceptance assigns a cleaner; it does not confirm a customer appointment,
+// collect payment, or trigger payouts. Production rollout requires the
+// ENABLE_JOB_ACCEPTANCE flag scoped ONLY to Production Functions.
 router.post("/jobs/:id/accept", authenticateCleaner, async (req, res) => {
-  if (process.env.NODE_ENV === "production" || process.env.ENABLE_DEV_JOB_ACCEPTANCE !== "true") {
+  const enabled = process.env.ENABLE_JOB_ACCEPTANCE === "true" ||
+    (process.env.CONTEXT === "dev" && process.env.ENABLE_DEV_JOB_ACCEPTANCE === "true");
+  if (!enabled) {
     return res.status(503).json({ error: "Job acceptance is not enabled" });
   }
   if (!UUID.test(req.params.id)) {
@@ -162,7 +165,7 @@ router.post("/jobs/:id/accept", authenticateCleaner, async (req, res) => {
         required_count: booking.required_crew_size,
         filled: assignedCount === booking.required_crew_size
       },
-      note: "Development-only assignment. Not paid or confirmed. Crew payouts pending pricing integration."
+      note: "Cleaner assignment saved, but the customer booking is not confirmed and no payment has been taken."
     });
   } catch (error) {
     if (client && inTransaction) {
