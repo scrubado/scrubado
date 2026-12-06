@@ -57,6 +57,13 @@ router.post("/", authenticateCustomer, async (req, res) => {
     process.env.CONTEXT === "production" &&
     process.env.ENABLE_BOOKING_REQUESTS === "true";
 
+  // Temporary production diagnostics. Never log secrets or request payloads.
+  console.info("SCRUBADO BOOKING GATE", {
+    context: process.env.CONTEXT || "UNSET",
+    bookingRequestsEnabled: process.env.ENABLE_BOOKING_REQUESTS === "true",
+    productionRequests
+  });
+
   if (!localDevelopment && !productionRequests) {
     return res.status(503).json({
       error: "Booking creation is not enabled yet"
