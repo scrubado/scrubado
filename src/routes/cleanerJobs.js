@@ -70,6 +70,8 @@ router.get("/jobs", authenticateCleaner, async (req, res) => {
         is_verified: true,
         accepts_new_jobs: eligibility.rows[0].accepts_new_jobs === true
       },
+      acceptance_enabled: process.env.ENABLE_JOB_ACCEPTANCE === "true" ||
+        (process.env.CONTEXT === "dev" && process.env.ENABLE_DEV_JOB_ACCEPTANCE === "true"),
       jobs: result.rows,
       count: result.rows.length,
       note: "Viewing a job does not reserve it. Availability and eligibility are checked before acceptance."
