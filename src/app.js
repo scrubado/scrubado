@@ -10,6 +10,7 @@ const bookingAvailabilityRouter = require("./routes/bookingAvailability");
 const bookingCancellationRouter = require("./routes/bookingCancellation");
 const bookingRefundRouter = require("./routes/bookingRefund");
 const paymentsRouter = require("./routes/payments");
+const customerBookingReviewRouter = require("./routes/customerBookingReview");
 const stripeWebhookRouter = require("./routes/stripeWebhook");
 const adminRouter = require("./routes/admin");
 const adminRefundRecoveryRouter = require("./routes/adminRefundRecovery");
@@ -126,6 +127,7 @@ app.get(["/services", "/api/services"], async (req, res) => {
 app.use(["/quotes", "/api/quotes"], normalizeAuthBody, quotesRouter);
 app.use(["/bookings", "/api/bookings"], normalizeAuthBody, bookingAvailabilityRouter);
 app.use(["/bookings", "/api/bookings"], normalizeAuthBody, bookingsRouter);
+app.use(["/bookings", "/api/bookings"], customerBookingReviewRouter);
 app.use(["/bookings", "/api/bookings"], normalizeAuthBody, bookingCancellationRouter);
 app.use(["/bookings", "/api/bookings"], normalizeAuthBody, bookingRefundRouter);
 app.use(["/payments", "/api/payments"], normalizeAuthBody, paymentsRouter);
