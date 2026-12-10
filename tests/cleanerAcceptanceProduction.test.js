@@ -14,12 +14,14 @@ const rows = (x) => ({ rowCount: x.length, rows: x });
 
 function setup({ enabled = undefined, context = undefined, devEnabled = undefined,
   verified = true, accepts = true, requested = true, available = true,
-  conflict = false, future = true, failInsert = false } = {}) {
+  conflict = false, future = true, failInsert = false, allocationFails = false } = {}) {
   const queries = [];
   const handlers = new Map();
   const middleware = () => {};
   const router = { post(route, auth, handler) { handlers.set(route, { auth, handler }); } };
   let writeCount = 0;
+  const allocationCalls = [];
+  let released = false;
   const client = {
     async query(sql, params = []) {
       queries.push(sql);
@@ -44,7 +46,7 @@ function setup({ enabled = undefined, context = undefined, devEnabled = undefine
       }
       throw Error("Unhandled SQL: " + sql.slice(0, 100));
     },
-    release() {}
+    release() { released = true; }
   };
   const source = fs.readFileSync(path.join(__dirname, "../src/routes/cleanerAcceptance.js"), "utf8");
   const mod = { exports: {} };
@@ -53,6 +55,20 @@ function setup({ enabled = undefined, context = undefined, devEnabled = undefine
       if (name === "express") return { Router: () => router };
       if (name === "../db") return { connect: async () => client };
       if (name === "../middleware/authenticateCleaner") return { authenticateCleaner: middleware };
+      if (name === "../services/crewPayoutService") return {
+        async allocateCrewPayouts(bookingId) {
+          assert.equal(released, true, "acceptance DB connection must be released first");
+          assert.ok(queries.includes("COMMIT"), "acceptance must commit before allocation");
+          allocationCalls.push(bookingId);
+          if (allocationFails) throw new Error("Simulated allocation failure");
+          return {
+            status: "allocated", booking_id: bookingId,
+            cleaner_total_cents: "16530",
+            crew_size: 1,
+            payouts: [{ cleaner_id: CLEANER, crew_role: "lead", payout_cents: "16530" }]
+          };
+        }
+      };
       throw Error("Unknown dependency: " + name);
     }, mod, mod.exports,
     { env: { ENABLE_JOB_ACCEPTANCE: enabled, ENABLE_DEV_JOB_ACCEPTANCE: devEnabled, CONTEXT: context } },
@@ -66,7 +82,7 @@ function setup({ enabled = undefined, context = undefined, devEnabled = undefine
     await route.handler({ params: { id }, cleaner: { id: USER, cleaner_profile_id: CLEANER } }, res);
     return res;
   }
-  return { invoke, queries, get writeCount() { return writeCount; } };
+  return { invoke, queries, allocationCalls, get writeCount() { return writeCount; } };
 }
 
 test("gate refuses missing/disabled/invalid production flag without database access", async () => {
@@ -82,6 +98,10 @@ test("gate allows explicit runtime flag with CONTEXT unset", async () => {
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.status, "accepted");
   assert.equal(res.body.crew.filled, true);
+  assert.equal(res.body.compensation.status, "allocated");
+  assert.equal(res.body.compensation.cleaner_total_cents, "16530");
+  assert.equal(h.allocationCalls.length, 1);
+  assert.equal(h.allocationCalls[0], BOOKING);
   assert.equal(h.writeCount, 2);
   assert.ok(h.queries.includes("COMMIT"));
 });
@@ -115,4 +135,22 @@ test("invalid booking UUID fails before database connection", async () => {
   const h = setup({ enabled: "true" });
   assert.equal((await h.invoke("invalid")).statusCode, 400);
   assert.equal(h.queries.length, 0);
+});
+
+test("allocation failure does not undo a committed cleaner acceptance", async () => {
+  const h = setup({ enabled: "true", allocationFails: true });
+  const res = await h.invoke();
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.status, "accepted");
+  assert.equal(res.body.compensation.status, "pending_review");
+  assert.equal(h.allocationCalls.length, 1);
+  assert.equal(h.writeCount, 2);
+  assert.ok(h.queries.includes("COMMIT"));
+  assert.equal(h.queries.includes("ROLLBACK"), false);
+});
+
+test("rejected acceptances do not attempt compensation allocation", async () => {
+  const h = setup({ enabled: "true", available: false });
+  assert.equal((await h.invoke()).statusCode, 409);
+  assert.equal(h.allocationCalls.length, 0);
 });

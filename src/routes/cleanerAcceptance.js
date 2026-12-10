@@ -3,12 +3,14 @@
 const express = require("express");
 const pool = require("../db");
 const { authenticateCleaner } = require("../middleware/authenticateCleaner");
+const { allocateCrewPayouts } = require("../services/crewPayoutService");
 
 const router = express.Router();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Acceptance assigns a cleaner; it does not confirm a customer appointment,
-// collect payment, or trigger payouts. Production rollout requires the
+// Acceptance assigns a cleaner and may allocate compensation on complete crews;
+// it does not confirm a customer appointment, collect payment, or transfer funds.
+// Production rollout requires the
 // ENABLE_JOB_ACCEPTANCE flag scoped ONLY to Production Functions.
 router.post("/jobs/:id/accept", authenticateCleaner, async (req, res) => {
   const enabled = process.env.ENABLE_JOB_ACCEPTANCE === "true" ||
@@ -130,7 +132,7 @@ router.post("/jobs/:id/accept", authenticateCleaner, async (req, res) => {
     }
 
     // Active-role uniqueness is enforced again by partial unique indexes in Neon.
-    // Payouts stay NULL until an authoritative cleaner-share calculation is wired in.
+    // Compensation is allocated separately only after the completed crew is committed.
     await client.query(`
       INSERT INTO booking_cleaners (booking_id, cleaner_id, crew_role, assignment_status)
       VALUES ($1, $2, $3, 'assigned')
@@ -155,7 +157,34 @@ router.post("/jobs/:id/accept", authenticateCleaner, async (req, res) => {
     if (updated.rowCount !== 1) throw new Error("Booking state changed during transaction");
 
     await client.query("COMMIT"); inTransaction = false;
+    // Release the transaction connection before allocating through a separate
+    // database transaction (important when the pool has very few connections).
+    client.release();
+    client = null;
+
     const assignedCount = assignments.length + 1;
+    const crewFilled = assignedCount === booking.required_crew_size;
+    let compensation = { status: crewFilled ? "pending_review" : "waiting_for_crew" };
+
+    if (crewFilled) {
+      try {
+        const allocation = await allocateCrewPayouts(booking.id);
+        compensation = {
+          status: "allocated",
+          cleaner_total_cents: allocation.cleaner_total_cents,
+          payouts: allocation.payouts
+        };
+      } catch (allocationError) {
+        // Acceptance is already committed. Never tell the cleaner it failed
+        // or retry the assignment. An administrator must inspect the booking.
+        console.error("Cleaner compensation allocation needs review:", {
+          booking_id: booking.id,
+          code: allocationError.code,
+          message: allocationError.message
+        });
+      }
+    }
+
     return res.status(200).json({
       status: "accepted",
       booking: updated.rows[0],
@@ -163,9 +192,12 @@ router.post("/jobs/:id/accept", authenticateCleaner, async (req, res) => {
         role: crewRole,
         assigned_count: assignedCount,
         required_count: booking.required_crew_size,
-        filled: assignedCount === booking.required_crew_size
+        filled: crewFilled
       },
-      note: "Cleaner assignment saved, but the customer booking is not confirmed and no payment has been taken."
+      compensation,
+      note: compensation.status === "pending_review"
+        ? "Cleaner assignment saved. Compensation needs administrator review. Booking is not customer-confirmed; no payment was taken."
+        : "Cleaner assignment saved. Booking is not customer-confirmed; no payment was taken or transferred."
     });
   } catch (error) {
     if (client && inTransaction) {
