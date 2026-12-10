@@ -1,4 +1,4 @@
-const express = require("express");
+﻿const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
@@ -11,6 +11,7 @@ const bookingCancellationRouter = require("./routes/bookingCancellation");
 const bookingRefundRouter = require("./routes/bookingRefund");
 const paymentsRouter = require("./routes/payments");
 const customerBookingReviewRouter = require("./routes/customerBookingReview");
+const bookingApprovalsRouter = require("./routes/bookingApprovals");
 const stripeWebhookRouter = require("./routes/stripeWebhook");
 const adminRouter = require("./routes/admin");
 const adminRefundRecoveryRouter = require("./routes/adminRefundRecovery");
@@ -140,5 +141,8 @@ app.use(["/cleaner", "/api/cleaner"], cleanerJobsRouter);
 app.use(["/cleaner", "/api/cleaner"], normalizeAuthBody, cleanerAvailabilityRouter);
 app.use(["/cleaner", "/api/cleaner"], normalizeAuthBody, cleanerAcceptanceRouter);
 app.use(["/cleaner", "/api/cleaner"], normalizeAuthBody, cleanerJobPreferencesRouter);
+
+// Admin approval and customer consent; no payment or booking confirmation.
+app.use(["/", "/api"], normalizeAuthBody, bookingApprovalsRouter);
 
 module.exports = app;
