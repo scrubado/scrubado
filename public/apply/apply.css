@@ -1,0 +1,541 @@
+
+/* Scrubado Cleaner Recruitment Portal */
+/* public/apply/apply.css */
+
+:root {
+    --primary: #f3cd63;
+    --primary-dark: #a97805;
+    --background: #f7f7f5;
+    --surface: #ffffff;
+    --text: #08090b;
+    --muted: #62646b;
+    --border: #dedfe3;
+    --danger: #b42318;
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+/* Navigation */
+
+header {
+    background: #08090b;
+    border-bottom: 3px solid var(--primary);
+}
+
+.navigation {
+    max-width: 1100px;
+    margin: auto;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--primary);
+    text-decoration: none;
+    letter-spacing: -1px;
+}
+
+.brand-img {
+    display: block;
+    width: auto;
+    max-width: 220px;
+    max-height: 64px;
+    object-fit: contain;
+}
+
+.brand-word {
+    display: none;
+}
+
+.home-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border: 1px solid var(--primary);
+    border-radius: 7px;
+    transition: background .2s, color .2s;
+}
+
+.home-link:hover {
+    background: var(--primary);
+    color: var(--text);
+}
+
+/* Hero */
+
+.hero {
+    background: linear-gradient(
+        135deg,
+        #08090b,
+        #202124
+    );
+    color: #ffffff;
+    padding: 65px 24px;
+    text-align: center;
+    border-bottom: 4px solid var(--primary);
+}
+
+.hero h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.2;
+    margin: 0 0 16px;
+}
+
+.hero h1 span {
+    color: var(--primary);
+}
+
+.hero p {
+    max-width: 700px;
+    margin: 0 auto 24px;
+    font-size: 18px;
+    color: #e1e1e1;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 7px 16px;
+    margin-bottom: 20px;
+    border: 1px solid var(--primary);
+    border-radius: 30px;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.hero-button {
+    display: inline-block;
+    background: var(--primary);
+    color: var(--text);
+    padding: 13px 30px;
+    border-radius: 8px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background .2s;
+}
+
+.hero-button:hover {
+    background: #fdeab0;
+}
+
+/* Main layout */
+
+.container {
+    max-width: 960px;
+    margin: auto;
+    padding: 32px 20px;
+}
+
+.benefits {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.benefit {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+}
+
+.benefit h3 {
+    color: var(--text);
+    margin: 0 0 8px;
+}
+
+.benefit p {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Application form */
+
+.form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .05);
+    scroll-margin-top: 24px;
+}
+
+.form-card h2 {
+    margin: 0 0 8px;
+    font-size: 28px;
+}
+
+.intro {
+    color: var(--muted);
+    margin-bottom: 24px;
+}
+
+fieldset {
+    border: 0;
+    padding: 0 0 28px;
+    margin: 0 0 28px;
+    border-bottom: 1px solid var(--border);
+    min-width: 0;
+}
+
+legend {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    padding: 0;
+    margin-bottom: 20px;
+}
+
+legend::after {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 3px;
+    background: var(--primary);
+    margin-top: 8px;
+    border-radius: 2px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.field {
+    min-width: 0;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.required {
+    color: var(--danger);
+}
+
+/* Form controls */
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #ffffff;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    transition: border-color .2s;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+    border-color: #a5a5a5;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid rgba(233, 172, 25, .35);
+    outline-offset: 2px;
+    border-color: var(--primary-dark);
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.help {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+/* File uploads */
+
+.upload-box {
+    padding: 20px;
+    border: 2px dashed #d2bd7b;
+    border-radius: var(--radius);
+    background: #fffcf2;
+}
+
+.headshot-preview {
+    display: none;
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 3px solid var(--primary);
+    margin: 0 auto 20px;
+}
+
+input[type="file"]::file-selector-button {
+    background: var(--primary);
+    color: var(--text);
+    border: 0;
+    border-radius: 5px;
+    padding: 10px 14px;
+    margin-right: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: #e9ac19;
+}
+
+/* Checkboxes */
+
+.check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.check-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-weight: normal;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+}
+
+.check-option:hover {
+    background: #fffcf2;
+    border-color: var(--primary-dark);
+}
+
+.check-option:has(input:checked) {
+    background: #fff5d6;
+    border-color: var(--primary-dark);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--primary-dark);
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin: 3px 0 0;
+}
+
+/* Paid trial cleaning */
+
+.notice {
+    background: #fff8e5;
+    border-left: 4px solid var(--primary-dark);
+    padding: 18px;
+    border-radius: 6px;
+    margin-bottom: 24px;
+}
+
+.notice h3 {
+    margin: 0 0 8px;
+    color: var(--text);
+}
+
+.notice p {
+    margin: 6px 0;
+    font-size: 14px;
+}
+
+.trial-pay {
+    font-size: 30px;
+    font-weight: bold;
+    color: var(--text);
+}
+
+/* Applicant agreements */
+
+.agreement {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 14px 0;
+    font-weight: normal;
+}
+
+.steps {
+    padding-left: 22px;
+}
+
+.steps li {
+    padding: 5px 0;
+}
+
+.steps li::marker {
+    color: var(--primary-dark);
+    font-weight: bold;
+}
+
+/* Submission */
+
+.submit-button {
+    display: block;
+    width: 100%;
+    padding: 17px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--text);
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.submit-button:hover {
+    background: #e9ac19;
+}
+
+.submit-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.form-status {
+    margin-top: 18px;
+    padding: 14px;
+    border: 1px solid #e5d39d;
+    border-radius: 7px;
+    font-size: 14px;
+    background: #fff8e5;
+    color: #795300;
+}
+
+.form-status:empty {
+    display: none;
+}
+
+.error {
+    color: var(--danger);
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.error:empty {
+    display: none;
+}
+
+/* Footer */
+
+footer {
+    background: #08090b;
+    border-top: 3px solid var(--primary);
+    text-align: center;
+    padding: 32px 20px;
+    color: #c7c7c7;
+    font-size: 14px;
+}
+
+footer a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+/* Mobile */
+
+@media (max-width: 650px) {
+    .benefits,
+    .grid,
+    .check-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-card {
+        padding: 22px 18px;
+    }
+
+    .hero {
+        padding: 45px 20px;
+    }
+
+    .navigation {
+        padding: 14px 18px;
+    }
+
+    .brand-img {
+        max-width: 150px;
+        max-height: 48px;
+    }
+
+    .home-link {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .container {
+        padding: 24px 14px;
+    }
+
+    .upload-box {
+        padding: 14px;
+    }
+
+    input[type="file"] {
+        font-size: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    * {
+        transition: none !important;
+    }
+}
