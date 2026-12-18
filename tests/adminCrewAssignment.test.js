@@ -1,3 +1,4 @@
+
 "use strict";
 // Isolated Phase 6 route tests. No network, credentials, or Neon connection.
 // Uses the same node:test + vm dependency-injection pattern as bookings.test.js.
@@ -58,7 +59,7 @@ function setup({ context = "dev", flag = "true", adminActive = true,
       if (sql.includes("FROM public.bookings WHERE id = $1")) return found([{
         id: bookingId, status: current.status, cleaner_id: current.lead,
         required_crew_size: requiredCrew, scheduled_date: "2099-06-15",
-        start_time: "10:00", end_time: "13:00", state: served ? "MA" : "RI", postal_code: "02766"
+        start_time: "10:00", end_time: "13:00", state: served ? "RI" : "MA", postal_code: served ? "02860" : "02766"
       }]);
       if (sql.includes("AS future")) return found([{ future }]);
       if (sql.includes("FROM public.booking_cleaners") && sql.includes("WHERE booking_id = $1") && !sql.includes("JOIN public.bookings")) {
@@ -99,7 +100,7 @@ function setup({ context = "dev", flag = "true", adminActive = true,
       if (name === "express") return { Router: () => router };
       if (name === "../db") return pool;
       if (name === "../middleware/authenticateAdmin") return { authenticateAdmin: auth };
-      if (name === "../services/serviceArea") return { isServedAddress: (state, zip) => state === "MA" && zip === "02766" };
+      if (name === "../services/serviceArea") return { isServedAddress: (state, zip) => state === "RI" && zip === "02860" };
       throw new Error(`Unexpected dependency: ${name}`);
     }, moduleObj, moduleObj.exports,
     { env: { CONTEXT: context, ENABLE_DEV_JOB_ACCEPTANCE: flag } },

@@ -1,3 +1,4 @@
+
 "use strict";
 
 const express = require("express");
@@ -16,7 +17,7 @@ function validDate(value) {
 }
 
 function localDate() {
-  // Scrubado's current launch market is Southern Massachusetts (Eastern Time).
+  // Scrubado's current launch market is Rhode Island (Eastern Time).
   // UTC dates can roll over early compared with the local appointment day.
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit"

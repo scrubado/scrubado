@@ -32,7 +32,7 @@ function setup({ quoteExists = true, owned = true, quoteStatus = "active", expir
   const quote = {
     id: quoteId, customer_id: owned ? customerId : "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
     status: quoteStatus, expires_at: expired ? "2000-01-01T00:00:00Z" : "2099-06-20T00:00:00Z",
-    state: served ? "MA" : "RI", postal_code: "02766",
+    state: served ? "RI" : "MA", postal_code: served ? "02860" : "02766",
     square_feet: 1500, service_code: "standard", full_baths: 1,
     half_baths: 0, addon_selections: []
   };
@@ -51,7 +51,7 @@ function setup({ quoteExists = true, owned = true, quoteStatus = "active", expir
     express: { Router: () => router },
     "../db": pool,
     "../middleware/authenticate": { authenticateCustomer },
-    "../services/serviceArea": { isServedAddress: (state, zip) => state === "MA" && zip === "02766" },
+    "../services/serviceArea": { isServedAddress: (state, zip) => state === "RI" && zip === "02860" },
     "../services/schedulingService": {
       async findAvailableCleaners(db, savedQuote, date, startTime) {
         matchingCalls++;

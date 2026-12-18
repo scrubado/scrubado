@@ -1,3 +1,4 @@
+
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -15,7 +16,7 @@ function setup({ found = true, sqlError = false, row = {} } = {}) {
   const base = {
     id: BOOKING, status: "accepted", quoted_price_cents: "21750",
     required_crew_size: 1, scheduled_date: "2026-12-16", start_time: "10:00",
-    end_time: "13:00", city: "Norton", state: "MA", postal_code: "02766",
+    end_time: "13:00", city: "Pawtucket", state: "RI", postal_code: "02860",
     service_name: "Standard", currency: "USD", customer_total_cents: "21750",
     quote_status: "used", crew_count: 1, lead_count: 1, second_count: 0,
     cleaners: [{ role: "lead", first_name: "Test", last_name: "Cleaner" }],
