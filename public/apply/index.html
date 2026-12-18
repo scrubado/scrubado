@@ -1,0 +1,1045 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090b">
+    <meta name="description" content="Apply to become a Scrubado independent cleaning professional in Rhode Island. Beginners welcome. Flexible scheduling and paid trial cleaning.">
+
+    <title>Become a Cleaner | Scrubado</title>
+
+    <link rel="stylesheet" href="/apply/apply.css">
+    <script defer src="/apply//apply.js"></script>
+</head>
+
+<body>
+
+<header>
+    <nav class="navigation" aria-label="Main navigation">
+        <a class="brand" href="/" aria-label="Scrubado home">
+            <img
+                class="brand-img"
+                src="../images/scrubado-logo.png"
+                alt="Scrubado"
+            >
+            <span class="brand-word">scrubado.</span>
+        </a>
+
+        <a class="home-link" href="/">Back to Home</a>
+    </nav>
+</header>
+
+<main id="main">
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+        <span class="hero-label">
+            NOW RECRUITING IN RHODE ISLAND
+        </span>
+
+        <h1>Become a <span>Scrubado Cleaner.</span></h1>
+
+        <p>
+            Build your own schedule, develop your skills
+            and become part of a growing network of
+            independent cleaning professionals.
+            No previous professional experience required.
+        </p>
+
+        <a class="hero-button" href="#application">
+            Apply Today &rarr;
+        </a>
+
+    </section>
+
+    <div class="container">
+
+        <!-- BENEFITS -->
+
+        <section class="benefits" aria-label="Cleaner benefits">
+
+            <article class="benefit">
+                <h3>Flexible Scheduling</h3>
+                <p>
+                    Set your availability and accept
+                    eligible cleaning opportunities.
+                </p>
+            </article>
+
+            <article class="benefit">
+                <h3>Beginners Welcome</h3>
+                <p>
+                    Previous professional cleaning
+                    experience is not required.
+                </p>
+            </article>
+
+            <article class="benefit">
+                <h3>Paid Trial Cleaning</h3>
+                <p>
+                    Complete a practical cleaning
+                    evaluation at $25 per hour.
+                </p>
+            </article>
+
+        </section>
+
+        <!-- APPLICATION FORM -->
+
+        <section class="form-card" id="application">
+
+            <h2>Cleaner Application</h2>
+
+            <p class="intro">
+                Complete the application below to begin
+                the Scrubado recruitment process.
+                Fields marked with an asterisk are required.
+            </p>
+
+            <div class="form-status" role="status">
+                Applications are not yet open.
+                Please do not enter personal information
+                until recruitment submissions are enabled.
+            </div>
+
+            <form
+                id="cleanerApplication"
+                method="post"
+                enctype="multipart/form-data"
+            >
+
+                <!-- 1. PERSONAL INFORMATION -->
+
+                <fieldset>
+
+                    <legend>1. Personal Information</legend>
+
+                    <div class="grid">
+
+                        <div class="field">
+                            <label for="firstName">
+                                Legal first name
+                                <span class="required">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="firstName"
+                                name="first_name"
+                                autocomplete="given-name"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="lastName">
+                                Legal last name
+                                <span class="required">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="lastName"
+                                name="last_name"
+                                autocomplete="family-name"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="middleName">
+                                Legal middle name (if applicable)
+                            </label>
+                            <input
+                                type="text"
+                                id="middleName"
+                                name="middle_name"
+                                autocomplete="additional-name"
+                                maxlength="100"
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="preferredName">
+                                Preferred name (optional)
+                            </label>
+                            <input
+                                type="text"
+                                id="preferredName"
+                                name="preferred_name"
+                                maxlength="100"
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="email">
+                                Email address
+                                <span class="required">*</span>
+                            </label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                autocomplete="email"
+                                maxlength="254"
+                                required
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="phone">
+                                Phone number
+                                <span class="required">*</span>
+                            </label>
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                autocomplete="tel"
+                                maxlength="30"
+                                placeholder="(401) 555-0123"
+                                required
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="city">
+                                City or town
+                                <span class="required">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="city"
+                                name="city"
+                                autocomplete="address-level2"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="state">
+                                State
+                                <span class="required">*</span>
+                            </label>
+                            <select
+                                id="state"
+                                name="state"
+                                autocomplete="address-level1"
+                                required
+                            >
+                                <option value="">Select state</option>
+                                <option value="RI">Rhode Island</option>
+                                <option value="MA">Massachusetts</option>
+                                <option value="CT">Connecticut</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="zip">
+                                ZIP code
+                                <span class="required">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="zip"
+                                name="postal_code"
+                                autocomplete="postal-code"
+                                inputmode="numeric"
+                                pattern="[0-9]{5}"
+                                maxlength="5"
+                                required
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="contactMethod">
+                                Preferred contact method
+                                <span class="required">*</span>
+                            </label>
+                            <select
+                                id="contactMethod"
+                                name="preferred_contact"
+                                required
+                            >
+                                <option value="">Select</option>
+                                <option value="email">Email</option>
+                                <option value="phone">Phone call</option>
+                                <option value="sms">Text message</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                </fieldset>
+
+                <!-- 2. REQUIRED HEADSHOT -->
+
+                <fieldset>
+
+                    <legend>2. Applicant Headshot</legend>
+
+                    <div class="upload-box">
+
+                        <img
+                            id="headshotPreview"
+                            class="headshot-preview"
+                            alt="Your uploaded headshot preview"
+                        >
+
+                        <label for="headshot">
+                            Upload a recent headshot
+                            <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="file"
+                            id="headshot"
+                            name="headshot"
+                            accept="image/jpeg,image/png,image/webp"
+                            aria-describedby="headshotHelp headshotError"
+                            required
+                        >
+
+                        <span class="help" id="headshotHelp">
+                            JPG, PNG or WebP. Maximum 5 MB.
+                            Your face must be clearly visible.
+                            No group photographs or heavy filters.
+                            Used for applicant identification,
+                            not appearance-based selection.
+                        </span>
+
+                        <div
+                            id="headshotError"
+                            class="error"
+                            role="alert"
+                        ></div>
+
+                    </div>
+
+                </fieldset>
+
+                <!-- 3. EXPERIENCE AND QUALIFICATIONS -->
+
+                <fieldset>
+
+                    <legend>3. Experience and Qualifications</legend>
+
+                    <div class="grid">
+
+                        <div class="field full">
+                            <label for="bio">
+                                Tell us about yourself
+                                <span class="required">*</span>
+                            </label>
+                            <textarea
+                                id="bio"
+                                name="bio"
+                                maxlength="3000"
+                                placeholder="Introduce yourself and explain why you would like to join Scrubado."
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="field full">
+                            <label for="experience">
+                                Professional cleaning experience
+                                <span class="required">*</span>
+                            </label>
+
+                            <select
+                                id="experience"
+                                name="experience"
+                                required
+                            >
+                                <option value="">
+                                    Select your experience
+                                </option>
+                                <option value="none">
+                                    Beginner / No professional experience
+                                </option>
+                                <option value="under_1">
+                                    Less than one year
+                                </option>
+                                <option value="1_3">
+                                    1–3 years
+                                </option>
+                                <option value="3_5">
+                                    3–5 years
+                                </option>
+                                <option value="5_plus">
+                                    More than 5 years
+                                </option>
+                            </select>
+
+                            <span class="help">
+                                Beginners are encouraged to apply.
+                            </span>
+                        </div>
+
+                        <div class="field full">
+                            <label for="workHistory">
+                                Work history and qualifications
+                            </label>
+
+                            <textarea
+                                id="workHistory"
+                                name="work_history"
+                                maxlength="10000"
+                                rows="8"
+                                placeholder="Enter previous jobs, responsibilities, skills, certifications or paste your résumé here. If you are new to the workforce, tell us about your transferable skills."
+                            ></textarea>
+
+                            <span class="help">
+                                Required if you do not upload a résumé.
+                                A professionally prepared résumé is not required.
+                            </span>
+                        </div>
+
+                        <div class="field full">
+
+                            <div class="upload-box">
+
+                                <label for="resume">
+                                    Upload résumé (optional)
+                                </label>
+
+                                <input
+                                    type="file"
+                                    id="resume"
+                                    name="resume"
+                                    accept=".pdf,.docx"
+                                    aria-describedby="resumeHelp resumeError"
+                                >
+
+                                <span class="help" id="resumeHelp">
+                                    PDF or DOCX. Maximum 5 MB.
+                                    You may enter your résumé directly
+                                    in the work history textbox instead.
+                                </span>
+
+                                <div
+                                    id="resumeError"
+                                    class="error"
+                                    role="alert"
+                                ></div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="field full">
+
+                            <label id="specialtiesLabel">
+                                Cleaning experience or interests
+                            </label>
+
+                            <div
+                                class="check-grid"
+                                role="group"
+                                aria-labelledby="specialtiesLabel"
+                            >
+
+                                <label class="check-option">
+                                    <input
+                                        type="checkbox"
+                                        name="specialties"
+                                        value="standard"
+                                    >
+                                    Standard residential cleaning
+                                </label>
+
+                                <label class="check-option">
+                                    <input
+                                        type="checkbox"
+                                        name="specialties"
+                                        value="deep"
+                                    >
+                                    Deep cleaning
+                                </label>
+
+                                <label class="check-option">
+                                    <input
+                                        type="checkbox"
+                                        name="specialties"
+                                        value="move"
+                                    >
+                                    Move-in / move-out cleaning
+                                </label>
+
+                                <label class="check-option">
+                                    <input
+                                        type="checkbox"
+                                        name="specialties"
+                                        value="airbnb"
+                                    >
+                                    Airbnb and vacation rentals
+                                </label>
+
+                                <label class="check-option">
+                                    <input
+                                        type="checkbox"
+                                        name="specialties"
+                                        value="commercial"
+                                    >
+                                    Commercial cleaning
+                                </label>
+
+                                <label class="check-option">
+                                    <input
+                                        type="checkbox"
+                                        name="specialties"
+                                        value="learning"
+                                    >
+                                    Interested in learning
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </fieldset>
+
+                <!-- 4. SERVICE AREA -->
+
+                <fieldset>
+
+                    <legend>4. Service Area</legend>
+
+                    <p class="intro">
+                        Select the Rhode Island communities
+                        where you are willing to accept jobs.
+                        Select at least one.
+                        <span class="required">*</span>
+                    </p>
+
+                    <div class="check-grid">
+
+                        <label class="check-option">
+                            <input
+                                type="checkbox"
+                                name="service_areas"
+                                value="Providence"
+                            >
+                            Providence
+                        </label>
+
+                        <label class="check-option">
+                            <input
+                                type="checkbox"
+                                name="service_areas"
+                                value="Cranston"
+                            >
+                            Cranston
+                        </label>
+
+                        <label class="check-option">
+                            <input
+                                type="checkbox"
+                                name="service_areas"
+                                value="Johnston"
+                            >
+                            Johnston
+                        </label>
+
+                        <label class="check-option">
+                            <input
+                                type="checkbox"
+                                name="service_areas"
+                                value="Warwick"
+                            >
+                            Warwick
+                        </label>
+
+                        <label class="check-option">
+                            <input
+                                type="checkbox"
+                                name="service_areas"
+                                value="Lincoln"
+                            >
+                            Lincoln
+                        </label>
+
+                        <label class="check-option">
+                            <input
+                                type="checkbox"
+                                name="service_areas"
+                                value="Cumberland"
+                            >
+                            Cumberland
+                        </label>
+
+                        <label class="check-option">
+                            <input
+                                type="checkbox"
+                                name="service_areas"
+                                value="Pawtucket"
+                            >
+                            Pawtucket
+                        </label>
+
+                    </div>
+
+                </fieldset>
+
+                <!-- 5. AVAILABILITY -->
+
+                <fieldset>
+
+                    <legend>5. Availability</legend>
+
+                    <div class="grid">
+
+                        <div class="field full">
+
+                            <label id="availableDaysLabel">
+                                Available days
+                                <span class="required">*</span>
+                            </label>
+
+                            <div
+                                class="check-grid"
+                                role="group"
+                                aria-labelledby="availableDaysLabel"
+                            >
+
+                                <label class="check-option">
+                                    <input
+                                        type="checkbox"
+                                        name="available_days"
+                                        value="monday"
+                                    >
+                                    Monday
+                                </label>
+
+                                <label class="check-option">
+                                    <input
+                                        type="checkbox"
+                                        name="available_days"
+                                        value="tuesday"
+                                    >
+                                    Tuesday
+                                </label>
+
+                                <label class="check-option">
+                                    <input
+                                        type="checkbox"
+                                        name="available_days"
+                                        value="wednesday"
+                                    >
+                                    Wednesday
+                                </label>
+
+                                <label class="check-option">
+                                    <input
+                                        type="checkbox"
+                                        name="available_days"
+                                        value="thursday"
+                                    >
+                                    Thursday
+                                </label>
+
+                                <label class="check-option">
+                                    <input
+                                        type="checkbox"
+                                        name="available_days"
+                                        value="friday"
+                                    >
+                                    Friday
+                                </label>
+
+                                <label class="check-option">
+                                    <input
+                                        type="checkbox"
+                                        name="available_days"
+                                        value="saturday"
+                                    >
+                                    Saturday
+                                </label>
+
+                                <label class="check-option">
+                                    <input
+                                        type="checkbox"
+                                        name="available_days"
+                                        value="sunday"
+                                    >
+                                    Sunday
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="workingHours">
+                                Preferred working hours
+                                <span class="required">*</span>
+                            </label>
+
+                            <select
+                                id="workingHours"
+                                name="preferred_hours"
+                                required
+                            >
+                                <option value="">Select</option>
+                                <option value="morning">Mornings</option>
+                                <option value="afternoon">Afternoons</option>
+                                <option value="evening">Evenings</option>
+                                <option value="flexible">Flexible</option>
+                            </select>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="startDate">
+                                Earliest available start date
+                                <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="date"
+                                id="startDate"
+                                name="available_start_date"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="transportation">
+                                Reliable transportation?
+                                <span class="required">*</span>
+                            </label>
+
+                            <select
+                                id="transportation"
+                                name="reliable_transportation"
+                                required
+                            >
+                                <option value="">Select</option>
+                                <option value="yes">Yes</option>
+                                <option value="no">No</option>
+                            </select>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="supplies">
+                                Access to cleaning supplies?
+                                <span class="required">*</span>
+                            </label>
+
+                            <select
+                                id="supplies"
+                                name="has_supplies"
+                                required
+                            >
+                                <option value="">Select</option>
+                                <option value="yes">Yes</option>
+                                <option value="no">No</option>
+                                <option value="partial">Some supplies</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </fieldset>
+
+                <!-- 6. ZOOM INTERVIEWS -->
+
+                <fieldset>
+
+                    <legend>6. Zoom Interviews</legend>
+
+                    <p class="intro">
+                        Selected applicants will be contacted
+                        by the Scrubado recruitment team to
+                        arrange two Zoom interviews.
+                    </p>
+
+                    <div class="field">
+
+                        <label for="interviewAvailability">
+                            Preferred interview days and times
+                            <span class="required">*</span>
+                        </label>
+
+                        <textarea
+                            id="interviewAvailability"
+                            name="interview_availability"
+                            maxlength="2000"
+                            placeholder="Example: Monday through Friday after 3 PM, or Saturday mornings."
+                            required
+                        ></textarea>
+
+                        <span class="help">
+                            Please provide your availability
+                            in Eastern Time.
+                        </span>
+
+                    </div>
+
+                </fieldset>
+
+                <!-- 7. PAID TRIAL CLEANING -->
+
+                <fieldset>
+
+                    <legend>7. Paid Trial Cleaning</legend>
+
+                    <div class="notice">
+
+                        <h3>Show us what you can do.</h3>
+
+                        <div class="trial-pay">
+                            $25 per hour
+                        </div>
+
+                        <p>
+                            Every prospective cleaner must
+                            complete a paid practical cleaning
+                            evaluation at a prearranged,
+                            authorized residential location.
+                        </p>
+
+                        <p>
+                            Trial cleanings have a two-hour
+                            minimum and a planned maximum
+                            of four hours.
+                        </p>
+
+                        <p><strong>2 hours:</strong> $50.00</p>
+                        <p><strong>3 hours:</strong> $75.00</p>
+                        <p><strong>4 hours:</strong> $100.00</p>
+
+                        <p>
+                            Additional time worked will also
+                            be paid at $25 per hour.
+                        </p>
+
+                        <p>
+                            Trial compensation is paid
+                            regardless of the final
+                            recruitment decision.
+                        </p>
+
+                    </div>
+
+                    <label class="agreement">
+
+                        <input
+                            type="checkbox"
+                            name="trial_acknowledged"
+                            value="true"
+                            required
+                        >
+
+                        <span>
+                            I understand and agree to participate
+                            in the paid trial cleaning if selected.
+                            <span class="required">*</span>
+                        </span>
+
+                    </label>
+
+                </fieldset>
+
+                <!-- 8. RECRUITMENT PROCESS -->
+
+                <fieldset>
+
+                    <legend>8. What Happens Next?</legend>
+
+                    <ol class="steps">
+                        <li>Submit your application.</li>
+                        <li>Verify your email address.</li>
+                        <li>Application review.</li>
+                        <li>First Zoom interview.</li>
+                        <li>Second Zoom interview.</li>
+                        <li>Background screening.</li>
+                        <li>Paid trial cleaning.</li>
+                        <li>Final evaluation and approval.</li>
+                        <li>Cleaner account activation.</li>
+                    </ol>
+
+                    <p class="help">
+                        Submitting an application does not
+                        guarantee approval, employment,
+                        contractor engagement or cleaning assignments.
+                    </p>
+
+                </fieldset>
+
+                <!-- 9. APPLICANT AGREEMENTS -->
+
+                <fieldset>
+
+                    <legend>9. Applicant Agreements</legend>
+
+                    <label class="agreement">
+
+                        <input
+                            type="checkbox"
+                            name="age_confirmed"
+                            value="true"
+                            required
+                        >
+
+                        <span>
+                            I confirm that I am at least
+                            18 years of age.
+                            <span class="required">*</span>
+                        </span>
+
+                    </label>
+
+                    <label class="agreement">
+
+                        <input
+                            type="checkbox"
+                            name="individual_cleaner"
+                            value="true"
+                            required
+                        >
+
+                        <span>
+                            I am applying as an individual
+                            cleaner, not as a cleaning company
+                            or cleaning crew.
+                            <span class="required">*</span>
+                        </span>
+
+                    </label>
+
+                    <label class="agreement">
+
+                        <input
+                            type="checkbox"
+                            name="screening_acknowledged"
+                            value="true"
+                            required
+                        >
+
+                        <span>
+                            I understand that a separate,
+                            lawful background screening
+                            may be required before approval.
+                            <span class="required">*</span>
+                        </span>
+
+                    </label>
+
+                    <label class="agreement">
+
+                        <input
+                            type="checkbox"
+                            name="information_certified"
+                            value="true"
+                            required
+                        >
+
+                        <span>
+                            I certify that the information
+                            provided is accurate to the best
+                            of my knowledge.
+                            <span class="required">*</span>
+                        </span>
+
+                    </label>
+
+                    <label class="agreement">
+
+                        <input
+                            type="checkbox"
+                            name="recruitment_consent"
+                            value="true"
+                            required
+                        >
+
+                        <span>
+                            I consent to Scrubado collecting
+                            and storing my application,
+                            uploaded documents and contact
+                            information for recruitment purposes,
+                            and contacting me regarding this application.
+                            <span class="required">*</span>
+                        </span>
+
+                    </label>
+
+                    <p class="help">
+                        Applicant information is intended for
+                        authorized recruitment personnel only.
+                        Do not include Social Security numbers,
+                        banking details or government identification
+                        documents in your application.
+                    </p>
+
+                </fieldset>
+
+                <!-- SUBMISSION -->
+
+                <button
+                    type="submit"
+                    id="submitButton"
+                    class="submit-button"
+                    disabled
+                >
+                    Submit Application
+                </button>
+
+                <div
+                    id="formStatus"
+                    class="form-status"
+                    role="status"
+                    aria-live="polite"
+                >
+                    Recruitment submissions are not yet enabled.
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <p><strong>Scrubado</strong></p>
+
+    <p>
+        A Clean Home. A Clear Price. No Surprises.
+    </p>
+
+    <p>
+        Rhode Island Independent Cleaner Marketplace
+    </p>
+
+    <p>
+        <a href="/">Return to Scrubado</a>
+    </p>
+
+    <p>
+        &copy; <span id="currentYear">2026</span>
+        Scrubado. All rights reserved.
+    </p>
+
+</footer>
+
+</body>
+</html>
