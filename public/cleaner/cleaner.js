@@ -1,3 +1,4 @@
+
 "use strict";
 (() => {
   // Token is kept in memory, not persistent browser storage.
@@ -9,6 +10,7 @@
     $("message").textContent = text;
     $("message").classList.toggle("error", error);
   };
+
   async function api(path, method = "GET", data = undefined, auth = true) {
     const headers = { Accept: "application/json" };
     if (data !== undefined) headers["Content-Type"] = "application/json";
@@ -32,6 +34,7 @@
     }
     return body;
   }
+
   function signOut() {
     token = null; cleaner = null; slots = [];
     $("dashboard").hidden = true;
@@ -39,6 +42,7 @@
     $("login-form").reset();
     $("verification").textContent = "—";
   }
+
   function switchForm(register) {
     $("login-form").hidden = register;
     $("register-form").hidden = !register;
@@ -46,8 +50,10 @@
     $("auth-title").textContent = register ? "Create cleaner account" : "Cleaner sign in";
     message("");
   }
+
   $("show-register").addEventListener("click", () => switchForm(true));
   $("show-login").addEventListener("click", () => switchForm(false));
+
   $("register-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const f = new FormData(event.currentTarget);
@@ -60,6 +66,7 @@
     } catch (error) { message(error.message, true); }
     finally { button.disabled = false; }
   });
+
   $("login-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const f = new FormData(event.currentTarget);
@@ -81,6 +88,7 @@
     } catch (error) { if (!cleaner) signOut(); message(error.message, true); }
     finally { button.disabled = false; }
   });
+
   $("signout").addEventListener("click", () => { signOut(); message("Signed out."); });
 
   function localToday() {
@@ -89,11 +97,13 @@
     const part = (type) => parts.find(p => p.type === type).value;
     return `${part("year")}-${part("month")}-${part("day")}`;
   }
+
   function addDays(dateString, days) {
     const date = new Date(`${dateString}T00:00:00Z`);
     date.setUTCDate(date.getUTCDate() + days);
     return date.toISOString().slice(0, 10);
   }
+
   const today = localToday();
   $("avail-date").min = today;
   $("avail-date").max = addDays(today, 90);
@@ -117,17 +127,21 @@
       row.append(remove); container.append(row);
     });
   }
+
   function chooseDate() {
     const date = $("avail-date").value;
     slots = window.availabilityCache?.filter(x => x.date === date && x.is_available !== false)
       .map(x => ({ start_time: x.start_time.slice(0, 5), end_time: x.end_time.slice(0, 5) })) || [];
     renderRows();
   }
+
   $("avail-date").addEventListener("change", chooseDate);
+
   $("add-window").addEventListener("click", () => {
     if (slots.length >= 4) return message("A day can have up to four availability windows.", true);
     slots.push({ start_time: "09:00", end_time: "13:00" }); renderRows();
   });
+
   async function loadAvailability() {
     try {
       const data = await api("/cleaner/availability");
@@ -146,6 +160,7 @@
       chooseDate();
     } catch (error) { message(`Calendar: ${error.message}`, true); }
   }
+
   function validateWindows(windows) {
     if (!Array.isArray(windows) || windows.length > 4) throw new Error("At most four time windows allowed.");
     const ordered = [...windows].sort((a, b) => a.start_time.localeCompare(b.start_time));
@@ -155,6 +170,7 @@
     }
     return ordered;
   }
+
   async function saveDay(windows) {
     const date = $("avail-date").value;
     if (!date || date < today || date > addDays(today, 90)) throw new Error("Choose a date within the next 90 days.");
@@ -162,14 +178,17 @@
     message(result.message || "Availability saved.");
     await loadAvailability();
   }
+
   $("availability-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     try { await saveDay(slots); } catch (error) { message(error.message, true); }
   });
+
   $("clear-day").addEventListener("click", async () => {
     if (!confirm("Clear availability for this day? Existing assignments cannot be uncovered.")) return;
     try { await saveDay([]); } catch (error) { message(error.message, true); }
   });
+
   async function loadJobs() {
     const container = $("jobs-list"); container.replaceChildren();
     if (!cleaner?.is_verified) {
@@ -188,7 +207,11 @@
       for (const job of data.jobs) {
         const article = document.createElement("article"); article.className = "job";
         const title = document.createElement("h3"); title.textContent = job.service_name || "Cleaning request";
-        const place = document.createElement("p"); place.textContent = `${job.city || "Southern Massachusetts"}, ${job.state || "MA"}`;
+
+        // Display the actual booking location without inventing missing address data.
+        const place = document.createElement("p");
+        place.textContent = [job.city, job.state].filter(Boolean).join(", ") || "Location not recorded";
+
         const when = document.createElement("p"); when.className = "meta";
         when.textContent = `${job.scheduled_date} · ${job.start_time}${job.end_time ? `–${job.end_time}` : ""} Eastern`;
         const crew = document.createElement("p"); crew.textContent = `Crew required: ${job.required_crew_size || "—"} · Status: ${job.status || "requested"}`;
@@ -227,6 +250,7 @@
       container.append(p);
     }
   }
+
   $("refresh-jobs").addEventListener("click", loadJobs);
   renderRows();
 })();

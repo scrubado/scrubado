@@ -4,14 +4,30 @@
   "currency": "USD",
   "money_unit": "cents in the database, dollars in this file",
   "service_area": {
-    "rule": "State MA with a ZIP in approved_zips. Initial coverage only; verify full street address before confirming service.",
-    "coverage_note": "Norton, Stoughton, North/South Easton, and Sharon, Massachusetts. Surrounding towns require explicit approval.",
+    "rule": "State RI with a ZIP in approved_zips. Initial coverage only; verify full street address before confirming service.",
+    "coverage_note": "Providence, Cranston, Johnston, Warwick, Lincoln, Cumberland, and Pawtucket, Rhode Island. Phase 1 coverage.",
     "approved_zips": [
-      "02067",
-      "02072",
-      "02356",
-      "02375",
-      "02766"
+      "02802",
+      "02838",
+      "02860",
+      "02861",
+      "02864",
+      "02865",
+      "02886",
+      "02888",
+      "02889",
+      "02903",
+      "02904",
+      "02905",
+      "02906",
+      "02907",
+      "02908",
+      "02909",
+      "02910",
+      "02912",
+      "02919",
+      "02920",
+      "02921"
     ]
   },
   "settings": {
