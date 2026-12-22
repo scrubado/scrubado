@@ -1,17 +1,9 @@
-
 require("dotenv").config();
 
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { Pool } = require("pg");
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: {
-    rejectUnauthorized: false
-  }
-});
+const pool = require("../src/db");
 
 const SCRIPTS_DIR = __dirname;
 const MIGRATION_PATTERN = /^\d{3}[-_].+\.sql$/;
