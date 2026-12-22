@@ -21,8 +21,20 @@ async function migrate() {
     await client.query(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         version VARCHAR(255) PRIMARY KEY,
-        checksum VARCHAR(64),
-        applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        checksum VARCHAR(64) NOT NULL,
+        filename VARCHAR(255) NOT NULL,
+        applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        application_method VARCHAR(50) NOT NULL,
+        verification_notes TEXT,
+        CHECK (version ~ '^[0-9]{3}$'),
+        CHECK (checksum ~ '^[0-9a-f]{64}$'),
+        CHECK (
+          application_method IN ('executed', 'baseline_verified')
+        ),
+        CHECK (
+          application_method <> 'baseline_verified'
+          OR verification_notes IS NOT NULL
+        )
       );
     `);
 
@@ -81,9 +93,13 @@ async function migrate() {
         await client.query(sql);
 
         await client.query(
-          `INSERT INTO schema_migrations (version, checksum)
-           VALUES ($1, $2)`,
-          [version, checksum]
+          `INSERT INTO schema_migrations (
+             version,
+             checksum,
+             filename,
+             application_method
+           ) VALUES ($1, $2, $3, $4)`,
+          [version, checksum, file, "executed"]
         );
 
         await client.query("COMMIT");

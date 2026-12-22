@@ -1,2 +1,3 @@
 /scripts/009-admin-roles-and-permissions.sql -text
 /scripts/010-business-governance.sql -text
+/scripts/012-cleaner-applications.sql -text
