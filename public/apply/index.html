@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#08090b">
     <meta name="description" content="Apply to become a Scrubado independent cleaning professional in Rhode Island. Beginners welcome. Flexible scheduling and paid trial cleaning.">
 
     <title>Become a Cleaner | Scrubado</title>
 
     <link rel="stylesheet" href="/apply/apply.css">
-    <script defer src="/apply//apply.js"></script>
+    <script defer src="/apply/apply.js"></script>
 </head>
 
 <body>
@@ -95,11 +96,23 @@
                 Fields marked with an asterisk are required.
             </p>
 
-            <div class="form-status" role="status">
-                Applications are not yet open.
-                Please do not enter personal information
-                until recruitment submissions are enabled.
-            </div>
+            <section class="verification-panel" aria-labelledby="verificationTitle">
+                <h3 id="verificationTitle">Start or resume your application</h3>
+                <p>Verify your email to keep your application and uploads private. You can save a draft and return using a new email link.</p>
+                <form id="applicationAccess">
+                    <label for="accessEmail">Email address</label>
+                    <input id="accessEmail" type="email" maxlength="254" autocomplete="email" required>
+                    <label class="agreement">
+                        <input id="accessConsent" type="checkbox" required>
+                        <span>I agree to Scrubado storing my email and application for recruitment and emailing me an access link.</span>
+                    </label>
+                    <button class="submit-button" id="requestLink" type="submit" disabled>Email my application link</button>
+                </form>
+                <button class="submit-button" id="verifyLink" type="button" hidden disabled>Verify email and continue</button>
+                <p><a href="/apply/">Request another email link</a></p>
+                <button id="applicationSignout" type="button" hidden>Sign out</button>
+                <p id="accessStatus" class="form-status" role="status" aria-live="polite">Checking application availability…</p>
+            </section>
 
             <form
                 id="cleanerApplication"
@@ -109,7 +122,7 @@
 
                 <!-- 1. PERSONAL INFORMATION -->
 
-                <fieldset>
+                <fieldset disabled>
                     <legend>1. Personal Information</legend>
 
                     <div class="grid">
@@ -271,7 +284,7 @@
 
                 <!-- 2. REQUIRED HEADSHOT -->
 
-                <fieldset>
+                <fieldset disabled>
                     <legend>2. Applicant Headshot</legend>
 
                     <div class="upload-box">
@@ -313,7 +326,7 @@
 
                 <!-- 3. EXPERIENCE AND QUALIFICATIONS -->
 
-                <fieldset>
+                <fieldset disabled>
                     <legend>3. Experience and Qualifications</legend>
 
                     <div class="grid">
@@ -484,7 +497,7 @@
 
                 <!-- 4. SERVICE AREA -->
 
-                <fieldset>
+                <fieldset disabled>
                     <legend>4. Service Area</legend>
 
                     <p class="intro">
@@ -562,7 +575,7 @@
 
                 <!-- 5. AVAILABILITY -->
 
-                <fieldset>
+                <fieldset disabled>
                     <legend>5. Availability</legend>
 
                     <div class="grid">
@@ -714,7 +727,7 @@
 
                 <!-- 6. ZOOM INTERVIEWS -->
 
-                <fieldset>
+                <fieldset disabled>
                     <legend>6. Zoom Interviews</legend>
 
                     <p class="intro">
@@ -746,7 +759,7 @@
 
                 <!-- 7. PAID TRIAL CLEANING -->
 
-                <fieldset>
+                <fieldset disabled>
                     <legend>7. Paid Trial Cleaning</legend>
 
                     <div class="notice">
@@ -803,12 +816,12 @@
 
                 <!-- 8. RECRUITMENT PROCESS -->
 
-                <fieldset>
+                <fieldset disabled>
                     <legend>8. What Happens Next?</legend>
 
                     <ol class="steps">
                         <li>Submit your application.</li>
-                        <li>Verify your email address.</li>
+                        <li>Email verification is already complete.</li>
                         <li>Application review.</li>
                         <li>First Zoom interview.</li>
                         <li>Second Zoom interview.</li>
@@ -827,7 +840,7 @@
 
                 <!-- 9. APPLICANT AGREEMENTS -->
 
-                <fieldset>
+                <fieldset disabled>
                     <legend>9. Applicant Agreements</legend>
 
                     <label class="agreement">
@@ -921,6 +934,8 @@
                 </fieldset>
 
                 <!-- SUBMISSION -->
+                <button type="button" id="saveDraft" class="submit-button" disabled>Save draft</button>
+                <p class="help">Use Save draft before leaving. Uploads are saved with your draft. After submitting, your application cannot be edited here.</p>
 
                 <button
                     type="submit"
@@ -937,7 +952,7 @@
                     role="status"
                     aria-live="polite"
                 >
-                    Recruitment submissions are not yet enabled.
+                    Verify your email above to start or resume your application.
                 </div>
 
             </form>

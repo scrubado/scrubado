@@ -41,6 +41,11 @@
   function signOut(announce = true) {
     token = null;
     admin = null;
+    if ($("recruitment-list")) {
+      $("recruitment-list").replaceChildren();
+      $("recruitment-detail").replaceChildren();
+      $("recruitment-status").textContent = "";
+    }
     selectedCleaner = null;
     listedCleaners = [];
     bookingRequestId++;
@@ -185,6 +190,61 @@
   });
 
   $("signout").addEventListener("click", () => signOut());
+  let recruitmentPage = 1;
+  async function loadApplications(page = 1) {
+    const initialToken = token;
+    $("recruitment-status").textContent = "Loading applications…";
+    try {
+      const data = await api(`/recruitment/admin/applications?page=${page}`);
+      if (!token || token !== initialToken) return;
+      recruitmentPage = data.page;
+      $("recruitment-list").replaceChildren();
+      $("recruitment-detail").replaceChildren();
+      $("recruitment-prev").disabled = page <= 1;
+      $("recruitment-next").disabled = !data.has_more;
+      $("recruitment-status").textContent = data.applications.length ? `Page ${page}` : "No submitted applications.";
+      for (const item of data.applications) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = `${item.first_name || ""} ${item.last_name || ""} — ${item.email}`;
+        button.addEventListener("click", async () => {
+          try {
+            const result = await api(`/recruitment/admin/applications/${item.id}`);
+            if (!token || token !== initialToken) return;
+            const detail = $("recruitment-detail");
+            detail.replaceChildren();
+            const pre = document.createElement("pre");
+            pre.style.whiteSpace = "pre-wrap";
+            pre.textContent = JSON.stringify({email:result.application.email, submitted_at:result.application.submitted_at, ...result.application.application_data}, null, 2);
+            detail.append(pre);
+            for (const file of result.files.filter(f => f.state === "ready")) {
+              const download = document.createElement("button");
+              download.type = "button";
+              download.textContent = `Get ${file.kind}: ${file.original_name}`;
+              download.addEventListener("click", async () => {
+                try {
+                  const response = await api(`/recruitment/admin/applications/${item.id}/files/${file.id}`);
+                  if (!token || token !== initialToken) return;
+                  const link = document.createElement("a");
+                  link.href = response.url;
+                  link.target = "_blank";
+                  link.rel = "noopener noreferrer";
+                  link.textContent = "Open private download (expires in 60 seconds)";
+                  download.replaceWith(link);
+                } catch (error) { if (token === initialToken) $("recruitment-status").textContent = error.message; }
+              });
+              detail.append(download);
+            }
+          } catch (error) { if (token === initialToken) $("recruitment-status").textContent = error.message; }
+        });
+        $("recruitment-list").append(button, document.createElement("br"));
+      }
+    } catch (error) { if (token === initialToken) $("recruitment-status").textContent = error.message; }
+  }
+  $("recruitment-refresh").addEventListener("click", () => loadApplications(1));
+  $("recruitment-prev").addEventListener("click", () => loadApplications(recruitmentPage - 1));
+  $("recruitment-next").addEventListener("click", () => loadApplications(recruitmentPage + 1));
+
 
   function makeCell(row, value) {
     const td = document.createElement("td");

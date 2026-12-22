@@ -899,3 +899,11 @@ footer a:hover {
 }
 
 /* END OF APPLY.CSS */
+
+/* Recruitment access and saved-upload feedback */
+[hidden] { display: none !important; }
+.verification-panel { padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 2rem; }
+.verification-panel input[type="email"] { width: 100%; }
+.verification-panel button, #saveDraft { margin: .75rem 0; }
+fieldset:disabled { opacity: .65; }
+.saved-upload { display: block; margin-top: .5rem; color: var(--muted); }
