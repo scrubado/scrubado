@@ -22,6 +22,8 @@
   },
   "homepage": "https://github.com/scrubado/scrubado#readme",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1195.0",
+    "@aws-sdk/s3-request-presigner": "^3.1195.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.5",
@@ -32,9 +34,11 @@
     "morgan": "^1.12.1",
     "pg": "^8.23.1",
     "serverless-http": "^4.0.0",
-    "stripe": "^23.1.0"
+    "stripe": "^23.1.0",
+    "yauzl": "^3.4.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "nodemon": "^3.1.14"
   }
 }
