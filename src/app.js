@@ -73,6 +73,7 @@ function normalizeAuthBody(req, res, next) {
 
 // Recruitment uses separate applicant sessions; it does not create cleaner accounts.
 const { createRecruitmentService } = require("./services/recruitmentService");
+const { createRecruitmentHiringService } = require("./services/recruitmentHiringService");
 const { createRecruitmentRouter } = require("./routes/recruitment");
 const { createStorage } = require("./services/recruitmentStorage");
 const { sendEmail } = require("./services/emailService");
@@ -84,7 +85,7 @@ const recruitmentService = createRecruitmentService({
   storage: () => (recruitmentStorage ||= createStorage())
 });
 app.use(["/recruitment", "/api/recruitment"], normalizeAuthBody,
-  createRecruitmentRouter({ service: recruitmentService, authenticateAdmin }));
+  createRecruitmentRouter({ service: recruitmentService, hiring: createRecruitmentHiringService({ pool }), authenticateAdmin }));
 
 app.use(["/auth", "/api/auth"], normalizeAuthBody, authRouter);
 

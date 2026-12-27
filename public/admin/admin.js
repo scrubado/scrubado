@@ -41,6 +41,8 @@
   function signOut(announce = true) {
     token = null;
     admin = null;
+    ++recruitmentListRequest;
+    ++recruitmentDetailRequest;
     if ($("recruitment-list")) {
       $("recruitment-list").replaceChildren();
       $("recruitment-detail").replaceChildren();
@@ -191,59 +193,139 @@
 
   $("signout").addEventListener("click", () => signOut());
   let recruitmentPage = 1;
+  let recruitmentListRequest = 0;
+  let recruitmentDetailRequest = 0;
+  const hiringLabels = {new:'New',under_review:'Under review',first_interview:'First interview',second_interview:'Second interview',trial_clean:'Trial clean',approved:'Approved',declined:'Declined'};
+  function hiringText(tag, text) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    return element;
+  }
+  async function showHiring(applicationId, host, isSelected) {
+    const request = (host.hiringRequest || 0) + 1; host.hiringRequest = request;
+    const live = () => isSelected() && host.hiringRequest === request;
+    host.replaceChildren(hiringText('p', 'Loading hiring status…'));
+    try {
+      const state = await api(`/recruitment/admin/applications/${applicationId}/hiring`);
+      if (!live()) return;
+      host.replaceChildren();
+      if (!state.enabled) {
+        host.append(hiringText('p', 'Hiring updates are not enabled yet. Application viewing and downloads remain available.'));
+        return;
+      }
+      host.append(hiringText('h3', 'Hiring status'), hiringText('p', `Current stage: ${hiringLabels[state.stage] || state.stage}`));
+      const form = document.createElement('form');
+      const stageLabel = hiringText('label', 'Stage');
+      const select = document.createElement('select'); select.id = 'hiring-stage'; stageLabel.htmlFor = select.id;
+      for (const stage of state.stages) {
+        const option = hiringText('option', stage.label); option.value = stage.value; select.append(option);
+      }
+      select.value = state.stage;
+      const noteLabel = hiringText('label', 'Reason for change (required)');
+      const note = document.createElement('textarea'); note.id = 'hiring-note'; noteLabel.htmlFor = note.id;
+      note.required = true; note.maxLength = 1000; note.rows = 3;
+      const help = hiringText('p', 'Keep notes brief. Do not enter background-check details, medical information, identity documents, or passwords.');
+      const warning = hiringText('p', 'Approved records a hiring decision only. It does not create or activate a cleaner account or authorize payments.');
+      const save = hiringText('button', 'Save hiring status'); save.type = 'submit'; save.id = 'hiring-save';
+      const reload = hiringText('button', 'Reload status'); reload.type = 'button';
+      const message = hiringText('p', ''); message.setAttribute('role', 'status');
+      form.append(stageLabel, select, noteLabel, note, help, warning, save, reload, message);
+      host.append(form, hiringText('h3', 'Change history'));
+      const history = document.createElement('ol'); host.append(history);
+      function appendHistory(rows) {
+        for (const item of rows) {
+          const entry = document.createElement('li');
+          entry.append(hiringText('p', `${hiringLabels[item.from_stage]} → ${hiringLabels[item.to_stage]} — ${item.actor_email} — ${new Date(item.created_at).toLocaleString()}`), hiringText('p', item.note));
+          history.append(entry);
+        }
+      }
+      appendHistory(state.history);
+      if (!state.history.length) host.append(hiringText('p', 'No status changes yet. Submitted applications begin at New.'));
+      let nextBefore = state.next_before;
+      const older = hiringText('button', 'Load older changes'); older.type = 'button'; older.hidden = !nextBefore; host.append(older);
+      older.addEventListener('click', async () => {
+        older.disabled = true;
+        try {
+          const page = await api(`/recruitment/admin/applications/${applicationId}/hiring?before=${nextBefore}`);
+          if (!live() || !host.contains(older)) return;
+          appendHistory(page.history || []); nextBefore = page.next_before; older.hidden = !nextBefore;
+        } catch (error) { if (live() && host.contains(older)) message.textContent = error.message; }
+        finally { older.disabled = false; }
+      });
+      reload.addEventListener('click', () => { if (live()) showHiring(applicationId, host, isSelected); });
+      let saving = false;
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (saving || !live()) return;
+        if (select.value === state.stage) { message.textContent = 'Choose a different stage.'; return; }
+        if (!note.value.trim()) { message.textContent = 'Enter a reason for the change.'; return; }
+        if (['approved','declined'].includes(select.value) && !confirm(`Record ${hiringLabels[select.value]} for this application? This records a decision only; it does not activate a cleaner account.`)) return;
+        const body = {stage:select.value, revision:state.revision, note:note.value.trim()};
+        saving = true; save.disabled = true; reload.disabled = true; select.disabled = true; note.disabled = true;
+        message.textContent = 'Saving…';
+        try {
+          await api(`/recruitment/admin/applications/${applicationId}/hiring`, {method:'PUT',body});
+          if (!live()) return;
+          $("recruitment-status").textContent = 'Hiring status saved.';
+          await showHiring(applicationId, host, isSelected);
+        } catch (error) {
+          if (live() && host.contains(form)) message.textContent = `${error.message} Use Reload status to check the latest result before retrying.`;
+        } finally {
+          saving = false; save.disabled = false; reload.disabled = false; select.disabled = false; note.disabled = false;
+        }
+      });
+    } catch (error) { if (live()) host.replaceChildren(hiringText('p', `Hiring status unavailable: ${error.message}`)); }
+  }
   async function loadApplications(page = 1) {
     const initialToken = token;
+    const listRequest = ++recruitmentListRequest;
+    ++recruitmentDetailRequest;
+    $("recruitment-detail").replaceChildren();
     $("recruitment-status").textContent = "Loading applications…";
     try {
       const data = await api(`/recruitment/admin/applications?page=${page}`);
-      if (!token || token !== initialToken) return;
+      if (!token || token !== initialToken || listRequest !== recruitmentListRequest) return;
       recruitmentPage = data.page;
       $("recruitment-list").replaceChildren();
-      $("recruitment-detail").replaceChildren();
       $("recruitment-prev").disabled = page <= 1;
       $("recruitment-next").disabled = !data.has_more;
       $("recruitment-status").textContent = data.applications.length ? `Page ${page}` : "No submitted applications.";
       for (const item of data.applications) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = `${item.first_name || ""} ${item.last_name || ""} — ${item.email}`;
-        button.addEventListener("click", async () => {
+        const button = document.createElement('button'); button.type = 'button';
+        button.textContent = `${item.first_name || ''} ${item.last_name || ''} — ${item.email}`;
+        button.addEventListener('click', async () => {
+          const detailRequest = ++recruitmentDetailRequest;
+          const live = () => token && token === initialToken && listRequest === recruitmentListRequest && detailRequest === recruitmentDetailRequest;
+          const detail = $("recruitment-detail"); detail.replaceChildren(hiringText('p','Loading application…'));
           try {
             const result = await api(`/recruitment/admin/applications/${item.id}`);
-            if (!token || token !== initialToken) return;
-            const detail = $("recruitment-detail");
+            if (!live()) return;
             detail.replaceChildren();
-            const pre = document.createElement("pre");
-            pre.style.whiteSpace = "pre-wrap";
-            pre.textContent = JSON.stringify({email:result.application.email, submitted_at:result.application.submitted_at, ...result.application.application_data}, null, 2);
-            detail.append(pre);
-            for (const file of result.files.filter(f => f.state === "ready")) {
-              const download = document.createElement("button");
-              download.type = "button";
-              download.textContent = `Get ${file.kind}: ${file.original_name}`;
-              download.addEventListener("click", async () => {
+            const heading = hiringText('h3', `Application: ${result.application.email}`); detail.append(heading);
+            const hiringHost = document.createElement('section'); detail.append(hiringHost);
+            showHiring(item.id, hiringHost, live);
+            const pre = document.createElement('pre'); pre.style.whiteSpace = 'pre-wrap';
+            pre.textContent = JSON.stringify({email:result.application.email, submitted_at:result.application.submitted_at,...result.application.application_data},null,2); detail.append(pre);
+            for (const file of result.files.filter(f => f.state === 'ready')) {
+              const download = hiringText('button', `Get ${file.kind}: ${file.original_name}`); download.type = 'button';
+              download.addEventListener('click', async () => {
                 try {
                   const response = await api(`/recruitment/admin/applications/${item.id}/files/${file.id}`);
-                  if (!token || token !== initialToken) return;
-                  const link = document.createElement("a");
-                  link.href = response.url;
-                  link.target = "_blank";
-                  link.rel = "noopener noreferrer";
-                  link.textContent = "Open private download (expires in 60 seconds)";
-                  download.replaceWith(link);
-                } catch (error) { if (token === initialToken) $("recruitment-status").textContent = error.message; }
-              });
-              detail.append(download);
+                  if (!live()) return;
+                  const link = hiringText('a', 'Open private download (expires in 60 seconds)');
+                  link.href = response.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; download.replaceWith(link);
+                } catch(error) { if(live()) $("recruitment-status").textContent = error.message; }
+              }); detail.append(download);
             }
-          } catch (error) { if (token === initialToken) $("recruitment-status").textContent = error.message; }
+          } catch(error) { if(live()) detail.replaceChildren(hiringText('p',error.message)); }
         });
-        $("recruitment-list").append(button, document.createElement("br"));
+        $("recruitment-list").append(button,document.createElement('br'));
       }
-    } catch (error) { if (token === initialToken) $("recruitment-status").textContent = error.message; }
+    } catch(error) { if(token === initialToken && listRequest === recruitmentListRequest) $("recruitment-status").textContent = error.message; }
   }
-  $("recruitment-refresh").addEventListener("click", () => loadApplications(1));
-  $("recruitment-prev").addEventListener("click", () => loadApplications(recruitmentPage - 1));
-  $("recruitment-next").addEventListener("click", () => loadApplications(recruitmentPage + 1));
+  $("recruitment-refresh").addEventListener('click',()=>loadApplications(1));
+  $("recruitment-prev").addEventListener('click',()=>loadApplications(recruitmentPage-1));
+  $("recruitment-next").addEventListener('click',()=>loadApplications(recruitmentPage+1));
 
 
   function makeCell(row, value) {

@@ -2,7 +2,7 @@
 const express=require('express');
 const { rateLimit }=require('express-rate-limit');
 const { RecruitmentError,UUID }=require('../services/recruitmentValidation');
-function createRecruitmentRouter({service,authenticateAdmin,env=process.env}) {
+function createRecruitmentRouter({service,hiring,authenticateAdmin,env=process.env}) {
   const router=express.Router();
   router.use((req,res,next)=>{res.set('Cache-Control','no-store');res.set('Referrer-Policy','no-referrer');next();});
   const wrap=fn=>async(req,res,next)=>{try{await fn(req,res,next);}catch(error){next(error);}};
@@ -30,6 +30,14 @@ function createRecruitmentRouter({service,authenticateAdmin,env=process.env}) {
     const result=await service.read(req.params.id);
     if(result.application.status!=='submitted')throw new RecruitmentError(404,'Submitted application not found.');
     res.json(result);
+  }));
+  router.get('/admin/applications/:id/hiring',authenticateAdmin,wrap(async(req,res)=>{
+    if(!hiring) return res.json({enabled:false});
+    res.json(await hiring.read(req.params.id,req.query.before));
+  }));
+  router.put('/admin/applications/:id/hiring',authenticateAdmin,limited,wrap(async(req,res)=>{
+    if(!hiring) throw new RecruitmentError(503,'Hiring updates are not enabled.');
+    res.json(await hiring.update(req.params.id,req.admin?.id,req.body));
   }));
   router.get('/admin/applications/:id/files/:fileId',authenticateAdmin,wrap(async(req,res)=>res.json(await service.download(req.params.id,req.params.fileId))));
   router.use(wrap(async(req,res,next)=>{req.applicationId=await service.authenticate(req.get('authorization'));next();}));
